@@ -20,6 +20,26 @@
     "ts": "2026-11-28T16:26:34.101381"
   },
   {
+    "date": "2026-11-27",
+    "url": "2026-11-27-zh.html",
+    "summary": "MemTab提出了一种基于位置空间组合优化的高效记忆分块和索引方法。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-11-21",
+    "window_end": "2026-11-27",
+    "ts": "2026-11-30T21:10:01.162559"
+  },
+  {
+    "date": "2026-11-27",
+    "url": "2026-11-27-en.html",
+    "summary": "MemTab introduces a new method for efficient memory chunking and indexing, addressing the limitations of fixed token thr",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-11-21",
+    "window_end": "2026-11-27",
+    "ts": "2026-11-30T21:10:07.993547"
+  },
+  {
     "date": "2026-11-26",
     "url": "2026-11-26-zh.html",
     "summary": "《How Much Do Coding Agents Over-Edit, and Why?》研究了代码代理在补丁中不必要编辑的现象。",
