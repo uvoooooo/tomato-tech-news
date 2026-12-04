@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-03",
+    "url": "2026-12-03-zh.html",
+    "summary": "ABot-World-0.5 通过物理智能扩展，强调因果链的可靠性。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-11-27",
+    "window_end": "2026-12-03",
+    "ts": "2026-12-04T16:51:22.389252"
+  },
+  {
+    "date": "2026-12-03",
+    "url": "2026-12-03-en.html",
+    "summary": "RSInfer explores self-improvement in coding agents by re-architecting LLM serving engines for efficiency and safety.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-11-27",
+    "window_end": "2026-12-03",
+    "ts": "2026-12-04T16:51:30.109114"
+  },
+  {
     "date": "2026-12-02",
     "url": "2026-12-02-zh.html",
     "summary": "STEM研究通过时空情景记忆进行长期稀疏状态演化推理。",
