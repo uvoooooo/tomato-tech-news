@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-04",
+    "url": "week-2026-12-04-zh.html",
+    "summary": "OpenAI与AWS扩大合作，增强网络防御和AI生产。",
+    "lang": "zh",
+    "kind": "weekly",
+    "window_start": "2026-11-28",
+    "window_end": "2026-12-04",
+    "ts": "2026-12-05T16:39:06.061960"
+  },
+  {
+    "date": "2026-12-04",
+    "url": "week-2026-12-04-en.html",
+    "summary": "OpenAI and AWS expand partnership to enhance cyber defenses and AI production.",
+    "lang": "en",
+    "kind": "weekly",
+    "window_start": "2026-11-28",
+    "window_end": "2026-12-04",
+    "ts": "2026-12-05T16:39:09.649595"
+  },
+  {
     "date": "2026-12-03",
     "url": "2026-12-03-zh.html",
     "summary": "ABot-World-0.5 通过物理智能扩展，强调因果链的可靠性。",
