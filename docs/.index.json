@@ -20,6 +20,26 @@
     "ts": "2026-12-05T16:39:09.649595"
   },
   {
+    "date": "2026-12-04",
+    "url": "2026-12-04-zh.html",
+    "summary": "DoubtMem通过操作级忠实度奖励机制，减少记忆提取中的幻觉现象。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-11-28",
+    "window_end": "2026-12-04",
+    "ts": "2026-12-07T21:42:09.100964"
+  },
+  {
+    "date": "2026-12-04",
+    "url": "2026-12-04-en.html",
+    "summary": "DoubtMem introduces operation-level faithfulness rewards to prevent memory hallucination in LLM agents.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-11-28",
+    "window_end": "2026-12-04",
+    "ts": "2026-12-07T21:42:23.315118"
+  },
+  {
     "date": "2026-12-03",
     "url": "2026-12-03-zh.html",
     "summary": "ABot-World-0.5 通过物理智能扩展，强调因果链的可靠性。",
