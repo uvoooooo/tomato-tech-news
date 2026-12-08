@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-07",
+    "url": "2026-12-07-zh.html",
+    "summary": "研究表明，编程智能体可以通过过去的会话轨迹自定义规则和技能。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-01",
+    "window_end": "2026-12-07",
+    "ts": "2026-12-08T20:13:56.544855"
+  },
+  {
+    "date": "2026-12-07",
+    "url": "2026-12-07-en.html",
+    "summary": "Decompile to Learn introduces a framework for skill-level recursive self-improvement in 3D modeling agents, enhancing th",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-01",
+    "window_end": "2026-12-07",
+    "ts": "2026-12-08T20:14:02.479990"
+  },
+  {
     "date": "2026-12-04",
     "url": "week-2026-12-04-zh.html",
     "summary": "OpenAI与AWS扩大合作，增强网络防御和AI生产。",
