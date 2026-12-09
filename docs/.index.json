@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-08",
+    "url": "2026-12-08-zh.html",
+    "summary": "OpenAI使用Codex协调漏洞响应，评估软件产品的风险。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-02",
+    "window_end": "2026-12-08",
+    "ts": "2026-12-09T23:19:37.854066"
+  },
+  {
+    "date": "2026-12-08",
+    "url": "2026-12-08-en.html",
+    "summary": "The paper 'Blaze' introduces a portable ML compilation framework that simplifies execution across hardware platforms.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-02",
+    "window_end": "2026-12-08",
+    "ts": "2026-12-09T23:19:43.795738"
+  },
+  {
     "date": "2026-12-07",
     "url": "2026-12-07-zh.html",
     "summary": "研究表明，编程智能体可以通过过去的会话轨迹自定义规则和技能。",
