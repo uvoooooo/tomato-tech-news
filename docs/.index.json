@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-11",
+    "url": "week-2026-12-11-zh.html",
+    "summary": "OpenAI和Anthropic联合声明，支持更快采用NIST后量子标准。",
+    "lang": "zh",
+    "kind": "weekly",
+    "window_start": "2026-12-05",
+    "window_end": "2026-12-11",
+    "ts": "2026-12-12T23:26:18.516057"
+  },
+  {
+    "date": "2026-12-11",
+    "url": "week-2026-12-11-en.html",
+    "summary": "OpenAI uses Codex for coordinated vulnerability response, enhancing software security before patches are available.",
+    "lang": "en",
+    "kind": "weekly",
+    "window_start": "2026-12-05",
+    "window_end": "2026-12-11",
+    "ts": "2026-12-12T23:26:21.282199"
+  },
+  {
     "date": "2026-12-10",
     "url": "2026-12-10-zh.html",
     "summary": "OmniSyntax 提出了一种无需训练的框架，将多模态数据表示为可执行程序。",
