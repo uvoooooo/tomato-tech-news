@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-14",
+    "url": "2026-12-14-zh.html",
+    "summary": "WorkMem 提出了一种新的工作区记忆模型，帮助智能体在长期任务中有效检索和应用历史信息。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-08",
+    "window_end": "2026-12-14",
+    "ts": "2026-12-15T04:54:27.637561"
+  },
+  {
+    "date": "2026-12-14",
+    "url": "2026-12-14-en.html",
+    "summary": "WorkMem introduces evolving workspace memory for agents to handle long-horizon tasks by recovering past requirements and",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-08",
+    "window_end": "2026-12-14",
+    "ts": "2026-12-15T04:54:39.590306"
+  },
+  {
     "date": "2026-12-11",
     "url": "week-2026-12-11-zh.html",
     "summary": "OpenAI和Anthropic联合声明，支持更快采用NIST后量子标准。",
