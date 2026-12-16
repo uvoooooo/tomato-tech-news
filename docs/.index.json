@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-15",
+    "url": "2026-12-15-zh.html",
+    "summary": "OpenAI推出Skydive，实现实时语音驱动的电脑操作。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-09",
+    "window_end": "2026-12-15",
+    "ts": "2026-12-16T03:38:24.392585"
+  },
+  {
+    "date": "2026-12-15",
+    "url": "2026-12-15-en.html",
+    "summary": "OpenAI launched Skydive, a real-time voice-driven computer use mode for macOS, offering a new input paradigm.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-09",
+    "window_end": "2026-12-15",
+    "ts": "2026-12-16T03:38:30.343665"
+  },
+  {
     "date": "2026-12-14",
     "url": "2026-12-14-zh.html",
     "summary": "WorkMem 提出了一种新的工作区记忆模型，帮助智能体在长期任务中有效检索和应用历史信息。",
