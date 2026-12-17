@@ -28,6 +28,7 @@ from llm_analyzer import ContentProcessor
 from html_generator import PageBuilder
 from notifier import AlertManager
 from pdf_generator import capture_screenshot
+import sent_log
 
 EMPTY_RSS_MSG = {
     "zh": "RSS 中未找到该日期的条目。",
@@ -124,7 +125,7 @@ async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
 
     total = sum(len(c.get("items", [])) for c in report.get("categories", []))
     if alerts._is_ready():
-        alerts.notify_success(
+        sent = alerts.notify_success(
             day,
             total,
             mail_locale=lang,
@@ -133,6 +134,9 @@ async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
             window_end=report.get("window_end") or "",
             report=report,
         )
+        # Only record a real send, so a failed email is retried by the next run.
+        if sent and alerts.recipients_for_locale(lang):
+            sent_log.mark_sent(kind, day, lang)
     print(f"\n✨ Done ({lang}): processed {total} items for {day}.")
 
 
@@ -152,13 +156,26 @@ async def run_weekly(args):
     builder = PageBuilder()
 
     try:
-        await _run_weekly_body(langs, start_s, end_s, alerts, builder)
+        await _run_weekly_body(
+            langs, start_s, end_s, alerts, builder, resend=args.resend
+        )
     except Exception as err:
         print(f"\n Pipeline Error: {err}")
         sys.exit(1)
 
 
-async def _run_weekly_body(langs, start_s, end_s, alerts, builder):
+def _already_sent(kind: str, day: str, lang: str, resend: bool) -> bool:
+    """True when this report went out before and nobody asked for a resend."""
+    if resend or not sent_log.was_sent(kind, day, lang):
+        return False
+    print(f"⏭️ {kind} {day} ({lang}) was already emailed. Use --resend to send again.")
+    return True
+
+
+async def _run_weekly_body(langs, start_s, end_s, alerts, builder, resend=False):
+    langs = [lang for lang in langs if not _already_sent("weekly", end_s, lang, resend)]
+    if not langs:
+        return
     print("\n[1/4] Reading this week's dailies...")
     builder.write_styles()
     collected = {
@@ -229,6 +246,11 @@ async def run_pipeline():
         action="store_true",
         help="Weekly brief for the 7 days ending the latest finished Friday. --date sets that end day.",
     )
+    cli.add_argument(
+        "--resend",
+        action="store_true",
+        help="Regenerate and email a report even if it was already sent (see state/sent.json)",
+    )
     args = cli.parse_args()
 
     if not OPENROUTER_API_KEY:
@@ -255,6 +277,11 @@ async def run_pipeline():
     langs = languages_for_pipeline(args.language)
     target_day = args.date or resolve_date(args.days)
     print(f"📅 Target: {target_day} | Report language(s): {', '.join(langs)}")
+
+    # A repeated trigger must not mail (or rebuild) an issue that already went out.
+    langs = [lang for lang in langs if not _already_sent("daily", target_day, lang, args.resend)]
+    if not langs:
+        return
 
     alerts = AlertManager()
     builder = PageBuilder()

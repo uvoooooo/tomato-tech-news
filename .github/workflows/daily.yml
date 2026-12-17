@@ -21,6 +21,11 @@ on:
         required: false
         type: boolean
         default: false
+      resend:
+        description: 'Regenerate and email even if that report was already sent (state/sent.json).'
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -67,6 +72,7 @@ jobs:
         if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[no run]')
         env:
           BACKFILL_DATES: ${{ github.event.inputs.dates }}
+          RESEND_FLAG: ${{ github.event.inputs.resend == 'true' && '--resend' || '' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_BASE_URL: ${{ secrets.OPENROUTER_BASE_URL }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -88,10 +94,10 @@ jobs:
             if [ -n "$BACKFILL_DATES" ]; then
               week_end=$(printf '%s' "$BACKFILL_DATES" | cut -d',' -f1 | tr -d '[:space:]')
               echo "===== Weekly ending $week_end ====="
-              python scripts/main.py --weekly --date "$week_end"
+              python scripts/main.py $RESEND_FLAG --weekly --date "$week_end"
             else
               echo "===== Weekly ====="
-              python scripts/main.py --weekly
+              python scripts/main.py $RESEND_FLAG --weekly
             fi
           elif [ -n "$BACKFILL_DATES" ]; then
             IFS=',' read -ra DAYS <<< "$BACKFILL_DATES"
@@ -102,20 +108,22 @@ jobs:
                 *) echo "Invalid date: $day"; exit 1 ;;
               esac
               echo "===== Backfill $day ====="
-              python scripts/main.py --date "$day"
+              python scripts/main.py $RESEND_FLAG --date "$day"
             done
           else
-            python scripts/main.py --days 1
+            python scripts/main.py $RESEND_FLAG --days 1
           fi
 
       - name: Commit and push docs (keep past daily links on GitHub Pages)
-        if: success() && (github.ref_name == 'main' || github.ref_name == 'tomatonewsdaily')
+        # !cancelled() rather than success(): if the pipeline mailed and then failed, state/sent.json
+        # must still be committed, or the next run would mail the same issue again.
+        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'tomatonewsdaily') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A -- docs
+          git add -A -- docs state
           if git diff --staged --quiet; then
-            echo "No docs/ changes; nothing to commit."
+            echo "No docs/ or state/ changes; nothing to commit."
             exit 0
           fi
           git commit -m "chore(pages): publish daily HTML [skip actions]"
