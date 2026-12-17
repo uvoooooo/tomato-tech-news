@@ -10,7 +10,7 @@
 
 | 能力 | 说明 |
 |------|------|
-| 数据源 | Latent Space 工作日 AINews（`RSS_URL`，默认 `https://latent.space/feed`）提供推文综述；另抓 OpenAI、DeepMind、Google AI、Mistral、Hugging Face、Anthropic 发布说明。可用 `COMPANY_RSS_URLS` 换成自己的实验室源 |
+| 数据源 | Latent Space 工作日 AINews（`RSS_URL`，默认 `https://latent.space/feed`）提供推文综述；另抓 OpenAI、DeepMind、Google AI、Mistral、Hugging Face、Anthropic 发布说明、Ai2、Lean 社区、Xena Project。可用 `COMPANY_RSS_URLS` 换成自己的源 |
 | 内容加工 | 使用 OpenRouter 兼容 API，对新闻做分类、要点与关键词提炼 |
 | 产出物 | `docs/` 下日报 HTML、归档 `index.html`、样式 `css/styles.css`，本地/CI 中可另存 **PDF**（Playwright） |
 | 自动化 | `.github/workflows/daily.yml`：定时运行流水线并部署 Pages |

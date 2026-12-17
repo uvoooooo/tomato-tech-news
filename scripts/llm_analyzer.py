@@ -239,8 +239,8 @@ Do not put a company post or a tweet into a research topic.
 
 [Lab news]
 key: {lab['key']} {lab['icon']} {lab['name']['en']}: {lab['description'].get(lang, lab['description']['en'])}
-Keep a launch, a major research claim, a new model or product, or a safety update from an AI company.
-Drop hiring, events, tutorials, customer stories, and minor changelog notes.
+Keep a launch, a major research claim, a new model or product, a safety update, or a landmark result from a subscribed source, including a certified proof or a formal-verification result.
+Drop hiring, events, tutorials, bootcamps, opinion essays, customer stories, and minor changelog notes.
 Keep at most 5, one item per announcement. If several sources describe the same news, keep one.
 Copy the url from the source. A tweet must use its x.com status url. An official post must use that post's url.
 

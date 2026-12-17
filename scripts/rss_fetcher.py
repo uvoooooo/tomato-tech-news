@@ -190,7 +190,7 @@ class NewsLoader:
         return min(found_dates), max(found_dates)
 
     def fetch_company_posts(self, start: str, end: str) -> List[Dict[str, Any]]:
-        """Official lab posts published from start through end, inclusive."""
+        """Posts from the configured feeds published from start through end, inclusive."""
         posts: List[Dict[str, Any]] = []
         for feed in company_feeds():
             name = feed["name"]

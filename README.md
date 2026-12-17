@@ -10,7 +10,7 @@ Fetches the day’s items from **RSS**, classifies and summarizes them with a **
 
 | Capability | Description |
 |------------|-------------|
-| Data source | Latent Space weekday AINews (`RSS_URL`, default `https://latent.space/feed`) for the tweet recap, plus official lab feeds (OpenAI, DeepMind, Google AI, Mistral, Hugging Face, Anthropic release notes). Replace the lab list with `COMPANY_RSS_URLS` |
+| Data source | Latent Space weekday AINews (`RSS_URL`, default `https://latent.space/feed`) for the tweet recap, plus lab and research feeds (OpenAI, DeepMind, Google AI, Mistral, Hugging Face, Anthropic release notes, Ai2, Lean community, Xena Project). Replace the list with `COMPANY_RSS_URLS` |
 | Processing | OpenRouter-compatible API for categorization, takeaways, and keywords |
 | Outputs | Daily HTML under `docs/`, archive `index.html`, styles in `css/styles.css`; **PDF** (Playwright) locally or in CI |
 | Automation | `.github/workflows/daily.yml`: scheduled pipeline and Pages deploy |

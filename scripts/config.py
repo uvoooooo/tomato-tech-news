@@ -26,9 +26,11 @@ CLAUDE_MAX_TOKENS = 8192
 RSS_URL = os.getenv("RSS_URL", "https://latent.space/feed")
 RSS_TIMEOUT = 30
 
-# Official lab feeds. These are the posts companies also announce on X.
-# Anthropic has no news feed; the Claude platform release notes are the
-# closest official channel. Set COMPANY_RSS_URLS to replace this list:
+# Lab posts and a few low-volume research feeds. These are the posts
+# companies also announce on X, plus sources that publish landmark results
+# the labs do not. Anthropic, Meta, and xAI still have no news feed; the
+# Claude platform release notes are Anthropic's closest official channel.
+# Set COMPANY_RSS_URLS to replace this list:
 # "OpenAI|https://openai.com/news/rss.xml,Mistral|https://mistral.ai/news/rss"
 COMPANY_FEEDS = [
     {"name": "OpenAI", "url": "https://openai.com/news/rss.xml"},
@@ -37,6 +39,9 @@ COMPANY_FEEDS = [
     {"name": "Mistral", "url": "https://mistral.ai/news/rss"},
     {"name": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml"},
     {"name": "Anthropic", "url": "https://platform.claude.com/docs/en/release-notes/feed.xml"},
+    {"name": "Ai2", "url": "https://allenai.org/rss.xml"},
+    {"name": "Lean", "url": "https://leanprover-community.github.io/blog/rss.xml"},
+    {"name": "Xena Project", "url": "https://xenaproject.wordpress.com/feed/"},
 ]
 
 # Output and Deployment Configuration
@@ -192,8 +197,8 @@ LAB_SECTION = {
     "icon": "📣",
     "name": {"zh": "Lab News", "en": "Lab News"},
     "description": {
-        "zh": "AI 公司的重要公告和推文：模型发布、重大研究、产品与安全更新",
-        "en": "Important AI-company posts and tweets: launches, major research, product and safety updates",
+        "zh": "AI 实验室的重要公告，以及订阅源里的重大结果：模型发布、重大研究、产品与安全更新、形式化证明的确认",
+        "en": "Important lab posts and subscribed-source landmarks: launches, major research, product and safety updates, and certified proofs",
     },
 }
 
