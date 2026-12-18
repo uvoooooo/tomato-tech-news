@@ -74,8 +74,25 @@ MAIL = {
 
 _FONT = (
     "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',"
-    "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif"
+    "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',"
+    # Android fallbacks, kept after the Apple fonts so iOS rendering is unchanged.
+    "Roboto,'Noto Sans SC','Noto Sans CJK SC','HarmonyOS Sans SC','MiSans',sans-serif"
 )
+
+# Android-only polish. Inline styles stay iOS-tuned; this block overrides them only on
+# small screens that are NOT iOS (`-webkit-touch-callout` exists only on iOS WebKit).
+# If a client strips <style>, the inline styles still apply and nothing breaks.
+_ANDROID_CSS = """
+  <style>
+    @media screen and (max-width:480px) {
+      @supports not (-webkit-touch-callout: none) {
+        .t-title { font-weight:700 !important; letter-spacing:-0.02em !important; font-size:36px !important; line-height:42px !important; }
+        .t-hl { line-height:26px !important; }
+        .t-sum { line-height:24px !important; }
+        .t-name { line-height:28px !important; }
+      }
+    }
+  </style>"""
 _READ_MORE = "Read More ↗"
 
 
@@ -152,7 +169,7 @@ def build_inline_report_email(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="supported-color-schemes" content="dark">
-  <title>{escape(page_title)} · {escape(date_label)}</title>
+  <title>{escape(page_title)} · {escape(date_label)}</title>{_ANDROID_CSS}
 </head>
 <body bgcolor="#000000" style="margin:0;padding:0;background:#000000;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#000000;">{escape(preheader)}</div>
@@ -160,7 +177,7 @@ def build_inline_report_email(
     <tr><td align="center" style="padding:56px 20px 64px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
         <tr><td style="padding:0 0 14px;font-size:28px;line-height:32px;">🍅</td></tr>
-        <tr><td style="font-family:{_FONT};font-size:40px;line-height:44px;font-weight:800;letter-spacing:-0.04em;color:#ffffff;">{escape(page_title)}</td></tr>
+        <tr><td class="t-title" style="font-family:{_FONT};font-size:40px;line-height:44px;font-weight:800;letter-spacing:-0.04em;color:#ffffff;">{escape(page_title)}</td></tr>
         <tr><td style="padding:12px 0 0;font-family:{_FONT};font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#888888;">{escape(meta)}</td></tr>
         <tr><td height="56" style="font-size:0;line-height:0;">&nbsp;</td></tr>
         {body_rows}
@@ -215,7 +232,7 @@ def _highlight_row(text: str) -> str:
             <tr><td style="padding:0 0 14px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                 <td valign="top" width="22" style="font-family:{_FONT};font-size:16px;line-height:24px;color:#888888;">→</td>
-                <td style="font-family:{_FONT};font-size:16px;line-height:24px;font-weight:500;color:#ffffff;">{escape(text)}</td>
+                <td class="t-hl" style="font-family:{_FONT};font-size:16px;line-height:24px;font-weight:500;color:#ffffff;">{escape(text)}</td>
               </tr></table>
             </td></tr>"""
 
@@ -233,7 +250,7 @@ def _card_row(item: Dict[str, Any], read_more_label: str) -> str:
             f'<a href="{href}" style="color:#ffffff;text-decoration:none;">{safe_title}</a>'
         )
     summary_html = (
-        f'<tr><td style="padding:8px 0 0;font-family:{_FONT};font-size:15px;'
+        f'<tr><td class="t-sum" style="padding:8px 0 0;font-family:{_FONT};font-size:15px;'
         f'line-height:22px;color:#cccccc;">{escape(summary)}</td></tr>'
         if summary
         else ""
@@ -262,7 +279,7 @@ def _card_row(item: Dict[str, Any], read_more_label: str) -> str:
     return f"""
             <tr><td style="padding:0 0 28px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="font-family:{_FONT};font-size:18px;line-height:26px;font-weight:700;color:#ffffff;">{title_html}</td></tr>
+                <tr><td class="t-name" style="font-family:{_FONT};font-size:18px;line-height:26px;font-weight:700;color:#ffffff;">{title_html}</td></tr>
                 {summary_html}
                 {more_html}
                 {tags_html}
