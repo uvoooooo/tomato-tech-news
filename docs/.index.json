@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-17",
+    "url": "2026-12-17-zh.html",
+    "summary": "SwiftWAM 提出了一种高效的世界-动作模型，适用于实时操控。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-11",
+    "window_end": "2026-12-17",
+    "ts": "2026-12-18T14:52:49.045357"
+  },
+  {
+    "date": "2026-12-17",
+    "url": "2026-12-17-en.html",
+    "summary": "SwiftWAM introduces efficient world-action models for real-time manipulation without heavy inference latency.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-11",
+    "window_end": "2026-12-17",
+    "ts": "2026-12-18T14:52:59.852166"
+  },
+  {
     "date": "2026-12-16",
     "url": "2026-12-16-zh.html",
     "summary": "Narcissus框架通过真实到模拟的重放提升了智能体的进化能力。",
