@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-18",
+    "url": "week-2026-12-18-zh.html",
+    "summary": "OpenAI 推出 Skydive，实现实时语音驱动的计算机使用，标志着输入模式的新范式。",
+    "lang": "zh",
+    "kind": "weekly",
+    "window_start": "2026-12-12",
+    "window_end": "2026-12-18",
+    "ts": "2026-12-19T13:39:43.584750"
+  },
+  {
+    "date": "2026-12-18",
+    "url": "week-2026-12-18-en.html",
+    "summary": "OpenAI launches Skydive for real-time Mac interaction, enhancing user experience.",
+    "lang": "en",
+    "kind": "weekly",
+    "window_start": "2026-12-12",
+    "window_end": "2026-12-18",
+    "ts": "2026-12-19T13:39:47.575465"
+  },
+  {
     "date": "2026-12-17",
     "url": "2026-12-17-zh.html",
     "summary": "SwiftWAM 提出了一种高效的世界-动作模型，适用于实时操控。",
