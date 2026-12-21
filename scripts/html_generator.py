@@ -333,9 +333,10 @@ class PageBuilder:
         if (entry.get("kind") or "daily") == "weekly":
             start = entry.get("window_start") or ""
             end = entry.get("window_end") or entry.get("date", "")
+            label = "周报" if lang == "zh" else "Weekly"
             if start and end:
-                return f"Week · {start} – {end}"
-            return f"Week · {self._pretty_date(entry.get('date', ''), lang)}"
+                return f"{label} · {start} – {end}"
+            return f"{label} · {self._pretty_date(entry.get('date', ''), lang)}"
         return self._pretty_date(entry.get("date", ""), lang)
 
     def _pretty_date(self, dstr: str, lang: str) -> str:
@@ -400,7 +401,7 @@ class PageBuilder:
 
     def _is_empty_page(self, path: Path) -> bool:
         text = path.read_text(encoding="utf-8", errors="replace")
-        return "No News Today" in text
+        return "No News Today" in text or 'class="news-card"' not in text
 
     def _blurb_from_html(self, path: Path) -> str:
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -466,47 +467,74 @@ class PageBuilder:
         merged.sort(key=lambda e: e.get("date") or "", reverse=True)
         return merged
 
-    def _month_label(self, month: str) -> str:
+    def _month_label(self, month: str, lang: str = "en") -> str:
         try:
-            return datetime.strptime(month, "%Y-%m").strftime("%B %Y")
+            dt = datetime.strptime(month, "%Y-%m")
         except Exception:
             return month
+        if lang == "zh":
+            return f"{dt.year}年{dt.month}月"
+        return dt.strftime("%B %Y")
 
-    def _write_archive(self, log: List[Dict[str, Any]], lang: str):
+    def _write_archive(self, log: List[Dict[str, Any]], lang: str = "en"):
+        """Write the shared index plus one archive page per language.
+
+        index-zh.html and index-en.html each list only their own language, with a
+        switch to the other one. index.html just routes visitors to the right one.
+        """
         db_path = self.root / ".index.json"
         db_path.write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
 
+        for page_lang in ("zh", "en"):
+            entries = [e for e in log if (e.get("lang") or "zh") == page_lang]
+            (self.root / f"index-{page_lang}.html").write_text(
+                self._archive_page(entries, page_lang), encoding="utf-8"
+            )
+        (self.root / "index.html").write_text(self._archive_router(), encoding="utf-8")
+
+    def _archive_page(self, entries: List[Dict[str, Any]], lang: str) -> str:
+        ui = I18N.get(lang, I18N["zh"])
+        months: List[str] = []
+        grouped: Dict[str, List[Dict[str, Any]]] = {}
+        for entry in entries:
+            month = (entry.get("date") or "")[:7]
+            if month not in grouped:
+                grouped[month] = []
+                months.append(month)
+            grouped[month].append(entry)
+
         sections = ""
-        month = None
-        rows = ""
-        for entry in log:
-            entry_month = (entry.get("date") or "")[:7]
-            if entry_month != month:
-                if month is not None:
-                    sections += self._month_section(month, rows)
-                month = entry_month
-                rows = ""
-            rows += f"""
-            <article class="index-entry">
-                <a href="{escape(entry.get('url') or '#')}" class="entry-link">
+        for i, month in enumerate(months):
+            rows = ""
+            for entry in grouped[month]:
+                weekly = (entry.get("kind") or "daily") == "weekly"
+                cls = "index-entry weekly" if weekly else "index-entry"
+                rows += f"""
+            <article class="{cls}">
+                <a href="{escape(entry.get('url') or '#', quote=True)}" class="entry-link">
                     <span class="entry-date">{escape(self._index_date(entry))}</span>
                     <p class="entry-summary">{escape(entry.get('summary') or '')}</p>
                 </a>
             </article>"""
-        if month is not None:
-            sections += self._month_section(month, rows)
+            sections += self._month_section(month, rows, len(grouped[month]), lang, opened=(i == 0))
+        if not sections:
+            sections = f'<p class="index-empty">{escape(ui["archive_empty"])}</p>'
 
-        ui = I18N.get(lang, I18N["zh"])
-        html = f"""<!DOCTYPE html>
+        other = "en" if lang == "zh" else "zh"
+        return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{ui['title']} - Archive</title>
+    <title>{ui['title']} - {ui['archive']}</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
     <div class="container">
+        <nav class="lang-switch" aria-label="Language">
+            <a href="index-zh.html" data-lang="zh"{' class="active" aria-current="page"' if lang == 'zh' else ''}>中文</a>
+            <a href="index-en.html" data-lang="en"{' class="active" aria-current="page"' if lang == 'en' else ''}>English</a>
+        </nav>
         <header class="header">
             <div class="logo-icon">🍅</div>
             <h1>{ui['title']}</h1>
@@ -516,16 +544,61 @@ class PageBuilder:
             {sections}
         </main>
     </div>
+    <script>
+        document.querySelectorAll('.lang-switch a').forEach(function (a) {{
+            a.addEventListener('click', function () {{
+                try {{ localStorage.setItem('tomato-lang', a.dataset.lang); }} catch (e) {{}}
+            }});
+        }});
+    </script>
 </body>
 </html>"""
-        (self.root / "index.html").write_text(html, encoding="utf-8")
 
-    def _month_section(self, month: str, rows: str) -> str:
+    def _archive_router(self) -> str:
+        """index.html: send visitors to the archive in their language, no news content here."""
+        return """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato AI Daily</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        (function () {
+            var lang = null;
+            try { lang = localStorage.getItem('tomato-lang'); } catch (e) {}
+            if (lang !== 'zh' && lang !== 'en') {
+                lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+            }
+            location.replace('index-' + lang + '.html');
+        })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=index-en.html"></noscript>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-icon">🍅</div>
+            <h1>Tomato AI Daily</h1>
+        </header>
+        <nav class="lang-switch">
+            <a href="index-zh.html">中文</a>
+            <a href="index-en.html">English</a>
+        </nav>
+    </div>
+</body>
+</html>"""
+
+    def _month_section(self, month: str, rows: str, count: int, lang: str, opened: bool = False) -> str:
+        unit = I18N.get(lang, I18N["zh"])["archive_count"].format(n=count)
         return f"""
-        <section class="index-month">
-            <h2 class="section-title">{escape(self._month_label(month))}</h2>
+        <details class="index-month"{' open' if opened else ''}>
+            <summary class="section-title">
+                <span>{escape(self._month_label(month, lang))}</span>
+                <span class="month-count">{escape(unit)}</span>
+            </summary>
             <div class="index-entries">{rows}</div>
-        </section>"""
+        </details>"""
 
     def write_styles(self):
         """Generate the CSS stylesheet (preserved layout)"""
@@ -571,13 +644,26 @@ body {
 .tag { font-size: 12px; color: var(--secondary-color); background: var(--tag-bg); padding: 4px 10px; border-radius: 4px; }
 .keywords-footer { margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border-color); color: var(--secondary-color); font-size: 14px; }
 .footer { margin-top: 40px; color: var(--secondary-color); font-size: 12px; }
-.index-month { margin-bottom: 56px; }
-.index-month .section-title { margin-bottom: 16px; }
-.index-entries { display: flex; flex-direction: column; gap: 24px; }
-.index-entry { padding: 24px; border: 1px solid var(--border-color); border-radius: 8px; }
-.entry-link { text-decoration: none; }
-.entry-date { font-size: 18px; font-weight: 700; color: var(--title-color); display: block; }
+.lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 24px; }
+.lang-switch a { font-size: 13px; color: var(--secondary-color); text-decoration: none; padding: 6px 14px; border: 1px solid var(--border-color); border-radius: 999px; }
+.lang-switch a:hover { color: var(--title-color); }
+.lang-switch a.active { color: #000000; background: var(--title-color); border-color: var(--title-color); font-weight: 600; }
+.subtitle { margin-top: 12px; font-size: 14px; color: var(--secondary-color); }
+.index-month { margin-bottom: 40px; }
+.index-month > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.index-month > summary::-webkit-details-marker { display: none; }
+.index-month > summary::before { content: "▸"; margin-right: 8px; }
+.index-month[open] > summary::before { content: "▾"; }
+.index-month > summary > span:first-child { flex: 1; }
+.month-count { font-weight: 400; letter-spacing: 0; text-transform: none; }
+.index-entries { display: flex; flex-direction: column; gap: 16px; }
+.index-entry { border: 1px solid var(--border-color); border-radius: 8px; transition: border-color 0.15s; }
+.index-entry:hover { border-color: #555555; }
+.index-entry.weekly { border-color: #444444; background: var(--tag-bg); }
+.entry-link { display: block; padding: 20px 24px; text-decoration: none; }
+.entry-date { font-size: 16px; font-weight: 700; color: var(--title-color); display: block; margin-bottom: 4px; }
 .entry-summary { font-size: 14px; color: var(--secondary-color); }
+.index-empty { color: var(--secondary-color); text-align: center; padding: 80px 0; }
 """
         (self.root / "css" / "styles.css").write_text(css, encoding='utf-8')
 
