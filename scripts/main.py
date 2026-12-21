@@ -21,6 +21,7 @@ from config import (
     I18N,
     FOCUS_LOOKBACK_DAYS,
     WEEKLY_WINDOW_DAYS,
+    TEST_RECIPIENTS,
 )
 from rss_fetcher import NewsLoader, company_window, extract_twitter_recap
 from arxiv_fetcher import PaperLoader
@@ -135,7 +136,8 @@ async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
             report=report,
         )
         # Only record a real send, so a failed email is retried by the next run.
-        if sent and alerts.recipients_for_locale(lang):
+        # Test sends never count, or subscribers would never get that issue.
+        if sent and alerts.recipients_for_locale(lang) and not TEST_RECIPIENTS:
             sent_log.mark_sent(kind, day, lang)
     print(f"\n✨ Done ({lang}): processed {total} items for {day}.")
 
@@ -166,7 +168,7 @@ async def run_weekly(args):
 
 def _already_sent(kind: str, day: str, lang: str, resend: bool) -> bool:
     """True when this report went out before and nobody asked for a resend."""
-    if resend or not sent_log.was_sent(kind, day, lang):
+    if resend or TEST_RECIPIENTS or not sent_log.was_sent(kind, day, lang):
         return False
     print(f"⏭️ {kind} {day} ({lang}) was already emailed. Use --resend to send again.")
     return True
