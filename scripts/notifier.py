@@ -145,10 +145,10 @@ def build_inline_report_email(
 
     if highlights:
         blocks.append(_section_label(highlights_label))
-        blocks.append('<tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr>')
+        blocks.append(_spacer(28))
         for line in highlights:
             blocks.append(_highlight_row(line))
-        blocks.append('<tr><td height="40" style="font-size:0;line-height:0;">&nbsp;</td></tr>')
+        blocks.append(_spacer(40))
 
     for cat in report.get("categories") or []:
         items = cat.get("items") or []
@@ -156,10 +156,10 @@ def build_inline_report_email(
             continue
         heading = f"{cat.get('icon', '')} {cat.get('name', '')}".strip()
         blocks.append(_section_label(heading))
-        blocks.append('<tr><td height="24" style="font-size:0;line-height:0;">&nbsp;</td></tr>')
+        blocks.append(_spacer(24))
         for item in items:
             blocks.append(_card_row(item, ui.get("read_more", "Read More")))
-        blocks.append('<tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr>')
+        blocks.append(_spacer(28))
 
     body_rows = "\n".join(blocks)
     html = f"""<!DOCTYPE html>
@@ -175,17 +175,17 @@ def build_inline_report_email(
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#000000;">{escape(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000;">
     <tr><td align="center" style="padding:56px 20px 64px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-        <tr><td style="padding:0 0 14px;font-size:28px;line-height:32px;">🍅</td></tr>
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="width:100%;max-width:600px;background:#000000;">
+        <tr><td bgcolor="#000000" style="padding:0 0 14px;font-size:28px;line-height:32px;background:#000000;color:#ffffff;">🍅</td></tr>
         <tr><td class="t-title" style="font-family:{_FONT};font-size:40px;line-height:44px;font-weight:800;letter-spacing:-0.04em;color:#ffffff;">{escape(page_title)}</td></tr>
         <tr><td style="padding:12px 0 0;font-family:{_FONT};font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#888888;">{escape(meta)}</td></tr>
-        <tr><td height="56" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+        {_spacer(56)}
         {body_rows}
-        <tr><td height="24" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+        {_spacer(24)}
         <tr><td align="left" style="padding:0;">
           <a href="{safe_href}" style="display:inline-block;font-family:{_FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;padding:12px 18px;border:1px solid #333333;border-radius:6px;">{escape(t["open_web"])}</a>
         </td></tr>
-        <tr><td height="36" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+        {_spacer(36)}
         <tr><td style="font-family:{_FONT};font-size:12px;line-height:18px;color:#555555;">© {year} {escape(ui["title"])} · {escape(ui["footer_text"])}</td></tr>
       </table>
     </td></tr>
@@ -223,7 +223,18 @@ def _section_label(text: str) -> str:
     return (
         f'<tr><td style="padding:0 0 10px;font-family:{_FONT};font-size:12px;'
         f'font-weight:700;letter-spacing:0.12em;text-transform:uppercase;'
-        f'color:#888888;border-bottom:1px solid #222222;">{escape(text)}</td></tr>'
+        f'color:#888888;">{escape(text)}</td></tr>'
+        '<tr><td height="1" bgcolor="#222222" style="height:1px;font-size:1px;'
+        'line-height:1px;background:#222222;color:#222222;">&nbsp;</td></tr>'
+    )
+
+
+def _spacer(height: int) -> str:
+    # Android mail apps paint a white background behind cells whose text color is
+    # unset (the &nbsp; defaults to black), so spacers carry explicit colors.
+    return (
+        f'<tr><td height="{height}" bgcolor="#000000" style="font-size:0;line-height:0;'
+        f'background:#000000;color:#000000;">&nbsp;</td></tr>'
     )
 
 
