@@ -26,6 +26,10 @@ on:
         required: false
         type: boolean
         default: false
+      test_to:
+        description: 'Test send: email ONLY this address (comma-separated ok). Skips sent.json, docs commit and Pages deploy.'
+        required: false
+        type: string
   push:
     branches:
       - main
@@ -82,6 +86,7 @@ jobs:
           NOTIFICATION_TO: ${{ secrets.NOTIFICATION_TO }}
           NOTIFICATION_TO_ZH: ${{ secrets.NOTIFICATION_TO_ZH }}
           NOTIFICATION_TO_EN: ${{ secrets.NOTIFICATION_TO_EN }}
+          TEST_RECIPIENT: ${{ github.event.inputs.test_to }}
           ENABLE_IMAGE_GENERATION: ${{ vars.ENABLE_IMAGE_GENERATION || 'false' }}
           FIREFLY_API_KEY: ${{ secrets.FIREFLY_API_KEY }}
           GITHUB_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -117,7 +122,7 @@ jobs:
       - name: Commit and push docs (keep past daily links on GitHub Pages)
         # !cancelled() rather than success(): if the pipeline mailed and then failed, state/sent.json
         # must still be committed, or the next run would mail the same issue again.
-        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'tomatonewsdaily') }}
+        if: ${{ !cancelled() && !github.event.inputs.test_to && (github.ref_name == 'main' || github.ref_name == 'tomatonewsdaily') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -141,6 +146,7 @@ jobs:
           echo "Build successful, found docs/index.html"
 
       - name: Upload Pages artifact
+        if: ${{ !github.event.inputs.test_to }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
@@ -156,6 +162,7 @@ jobs:
 
   deploy:
     needs: build
+    if: ${{ !github.event.inputs.test_to }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

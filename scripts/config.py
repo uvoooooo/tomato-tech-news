@@ -103,6 +103,8 @@ NOTIFICATION_RECIPIENTS = _parse_email_list(NOTIFICATION_TO)
 # Split lists: if either is non-empty in env, routing uses language-specific templates + report links
 NOTIFICATION_TO_ZH = _parse_email_list(os.getenv("NOTIFICATION_TO_ZH"))
 NOTIFICATION_TO_EN = _parse_email_list(os.getenv("NOTIFICATION_TO_EN"))
+# Manual test sends: when set, every email goes only here and nothing is recorded as sent.
+TEST_RECIPIENTS = _parse_email_list(os.getenv("TEST_RECIPIENT"))
 
 
 def use_split_notification_recipients() -> bool:
