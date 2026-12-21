@@ -20,6 +20,26 @@
     "ts": "2026-12-19T13:39:47.575465"
   },
   {
+    "date": "2026-12-18",
+    "url": "2026-12-18-zh.html",
+    "summary": "OpenAI推出GPT-Live-1.2，实现全双工视频功能。",
+    "lang": "zh",
+    "kind": "daily",
+    "window_start": "2026-12-12",
+    "window_end": "2026-12-18",
+    "ts": "2026-12-21T03:51:54.222490"
+  },
+  {
+    "date": "2026-12-18",
+    "url": "2026-12-18-en.html",
+    "summary": "OpenAI introduces GPT-Live-1.2, enabling full-duplex video interactions in ChatGPT.",
+    "lang": "en",
+    "kind": "daily",
+    "window_start": "2026-12-12",
+    "window_end": "2026-12-18",
+    "ts": "2026-12-21T03:52:01.182051"
+  },
+  {
     "date": "2026-12-17",
     "url": "2026-12-17-zh.html",
     "summary": "SwiftWAM 提出了一种高效的世界-动作模型，适用于实时操控。",
