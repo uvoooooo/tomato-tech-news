@@ -62,7 +62,7 @@ cp .env.example .env
 |------|----------|------|
 | `OPENROUTER_API_KEY` | **必填** | 调用模型 |
 | `OPENROUTER_BASE_URL` | 可选 | 默认 `https://openrouter.ai/api/v1` |
-| `OPENROUTER_MODEL` | 可选 | 默认 `openai/gpt-4o` |
+| `OPENROUTER_MODEL` | 可选 | 默认 `openai/gpt-6.3-astra` |
 | `RSS_URL` | 可选 | 推文综述源，默认 `https://latent.space/feed` |
 | `COMPANY_RSS_URLS` | 可选 | 替换内置实验室源，逗号分隔的 `名称\|地址` |
 | `OUTPUT_DIR` | 可选 | 输出目录，默认 `docs` |
