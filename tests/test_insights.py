@@ -5,6 +5,7 @@ Run: python -m unittest discover -s tests -v
 """
 import json
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -354,9 +355,14 @@ class ModeAndSourceTests(unittest.TestCase):
             out = tc.load_context(tc.RunMode(name="public"), source=src, cache=cache, quiet=True)
             self.assertEqual(out.status, "fresh")
 
-    def test_repo_public_context_is_not_approved_yet(self):
-        meta, _ = tc.split_front_matter((ROOT / "context" / "public_context.md").read_text(encoding="utf-8"))
-        self.assertNotEqual(meta.get("review_status"), "approved")
+    def test_repo_public_context_is_safe_to_publish(self):
+        meta, body = tc.split_front_matter((ROOT / "context" / "public_context.md").read_text(encoding="utf-8"))
+        self.assertEqual(meta.get("scope"), "public")
+        if meta.get("review_status") == "approved":
+            self.assertTrue(meta.get("reviewed_at"))
+        # HTML comments are reviewer instructions, which name the things to keep out.
+        visible = re.sub(r"<!--.*?-->", "", body, flags=re.S).lower()
+        self.assertEqual([m for m in tc.GENERIC_INTERNAL_MARKERS if m.lower() in visible], [])
 
 
 # ---------------------------------------------------------------------------

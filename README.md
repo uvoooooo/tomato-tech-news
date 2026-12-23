@@ -108,7 +108,7 @@ Each item can carry a short **💡 Technical Insight** under its summary: what t
 | `internal` | `NOTION_PAGE_ID` | `INTERNAL_LLM_*` only | `INTERNAL_OUTPUT_DIR`, `INTERNAL_NOTIFICATION_TO` only |
 | `off` | none | — | as before |
 
-Internal mode refuses to start without `INTERNAL_CONTEXT_APPROVED=true` and the `INTERNAL_LLM_*` settings, and never runs in GitHub Actions. Public output is filtered before writing: internal-only sections are dropped from the context, question ids are never rendered, and insights that mention Notion links, tokens, internal question ids or `PRIVACY_DENYLIST` terms are removed. `context/public_context.md` ships as `review_status: draft`, so CI produces no insights until someone reviews the file and sets it to `approved`. All variables are listed in `.env.example`.
+Internal mode refuses to start without `INTERNAL_CONTEXT_APPROVED=true` and the `INTERNAL_LLM_*` settings, and never runs in GitHub Actions. Public output is filtered before writing: internal-only sections are dropped from the context, question ids are never rendered, and insights that mention Notion links, tokens, internal question ids or `PRIVACY_DENYLIST` terms are removed. CI produces insights only while `context/public_context.md` has `review_status: approved`; set it back to `draft` to turn them off. All variables are listed in `.env.example`.
 
 ```bash
 python scripts/main.py --dry-run --date 2026-12-17      # pages + mail previews in .preview/, nothing sent or published

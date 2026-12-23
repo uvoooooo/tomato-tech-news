@@ -108,7 +108,7 @@ python scripts/main.py --days 1          # 默认：「上一工作日」（时�
 | `internal` | `NOTION_PAGE_ID` | 仅 `INTERNAL_LLM_*` | 仅 `INTERNAL_OUTPUT_DIR`、`INTERNAL_NOTIFICATION_TO` |
 | `off` | 无 | — | 与原来一致 |
 
-内部模式缺少 `INTERNAL_CONTEXT_APPROVED=true` 或 `INTERNAL_LLM_*` 时拒绝启动，并且不会在 GitHub Actions 中运行。公开输出写入前会过滤：上下文中的内部章节被剔除，问题编号从不渲染，含 Notion 链接、Token、内部问题编号或 `PRIVACY_DENYLIST` 词条的洞见会被删除。`context/public_context.md` 初始为 `review_status: draft`，人工审核并改为 `approved` 之前，CI 不会生成洞见。全部变量见 `.env.example`。
+内部模式缺少 `INTERNAL_CONTEXT_APPROVED=true` 或 `INTERNAL_LLM_*` 时拒绝启动，并且不会在 GitHub Actions 中运行。公开输出写入前会过滤：上下文中的内部章节被剔除，问题编号从不渲染，含 Notion 链接、Token、内部问题编号或 `PRIVACY_DENYLIST` 词条的洞见会被删除。只有 `context/public_context.md` 为 `review_status: approved` 时 CI 才生成洞见；改回 `draft` 即可关闭。全部变量见 `.env.example`。
 
 ```bash
 python scripts/main.py --dry-run --date 2026-12-17      # 页面与邮件预览写入 .preview/，不发送、不发布
