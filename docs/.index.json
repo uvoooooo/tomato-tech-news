@@ -2,22 +2,22 @@
   {
     "date": "2026-12-22",
     "url": "2026-12-22-zh.html",
-    "summary": "智能体长期记忆研究聚焦写入质量、知识冲突与实际应用，MemoraX W1 和 BeliefGraph 分别探索专用记忆写入与冲突检测。",
+    "summary": "MemoraX W1 探索专用记忆写入模型，BeliefGraph 将跨主题记忆冲突检测提前至写入阶段。",
     "lang": "zh",
     "kind": "daily",
     "window_start": "2026-12-16",
     "window_end": "2026-12-22",
-    "ts": "2026-12-23T08:28:36.237116"
+    "ts": "2026-12-23T08:51:13.005864"
   },
   {
     "date": "2026-12-22",
     "url": "2026-12-22-en.html",
-    "summary": "MemoraX W1 introduces dedicated memory-writing models, while BeliefGraph addresses conflicting information in shared, lo",
+    "summary": "MemoraX W1 introduces dedicated memory-writing models, while BeliefGraph targets conflicting information at write time. ",
     "lang": "en",
     "kind": "daily",
     "window_start": "2026-12-16",
     "window_end": "2026-12-22",
-    "ts": "2026-12-23T08:29:05.383062"
+    "ts": "2026-12-23T08:52:07.998401"
   },
   {
     "date": "2026-12-21",

@@ -21,133 +21,181 @@
             <section class="summary-card">
                 <h2 class="section-title">Today's Highlights</h2>
                 <ul class="summary-list">
-                    <li class="summary-item">智能体长期记忆研究聚焦写入质量、知识冲突与实际应用，MemoraX W1 和 BeliefGraph 分别探索专用记忆写入与冲突检测。</li>
-<li class="summary-item">RUA-Arena 将递归自我改进评测引入机器人智能体，关注通过物理试错获得的能力能否迁移至新环境。</li>
-<li class="summary-item">Lean 世界模型通过预测形式化证明的目标状态，探索减少证明过程中错误假设的新方法。</li>
-<li class="summary-item">DeepSWE-Pro 推出覆盖94个代码仓库、22种编程语言的227项长程软件工程任务，重点评估相互依赖的需求。</li>
-<li class="summary-item">OpenAI 更新训练安全评估机制，Google DeepMind 公布智能体实时安全监督的初步评估，Mistral 成立科学研究团队。</li>
+                    <li class="summary-item">MemoraX W1 探索专用记忆写入模型，BeliefGraph 将跨主题记忆冲突检测提前至写入阶段。</li>
+<li class="summary-item">RUA-Arena 将机器人智能体的递归自我改进纳入跨环境评测，关注代码、技能与记忆的协同演化。</li>
+<li class="summary-item">Lean 世界模型通过预测形式化证明的中间目标状态，探索闭环定理证明。</li>
+<li class="summary-item">DeepSWE-Pro 收录覆盖 94 个代码仓库、22 种编程语言的 227 项任务，关注相互依赖的长周期工程需求。</li>
+<li class="summary-item">OpenAI 更新训练安全论证机制，Google DeepMind 公布智能体实时安全监督的初步评估。</li>
                 </ul>
             </section>
             
             <section class="category-section">
                 <h2 class="section-title">📣 Lab News</h2>
                 <div class="news-grid">
-                <article class="news-card">
-                    <h3 class="news-title">OpenAI 使用 GPT-6.3 Astra 升级金融服务版 ChatGPT</h3>
-                    <p class="news-summary">OpenAI 更新 ChatGPT for Financial Services，借助 GPT-6.3 Astra 增强金融推理与金融搜索能力，引入企业筛选工具，并扩大金融数据覆盖范围。</p>
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
+                    <h3 class="news-title">OpenAI 为金融服务版 ChatGPT 引入 GPT-6.3 Astra</h3>
+                    <p class="news-summary">OpenAI 更新 ChatGPT for Financial Services，引入 GPT-6.3 Astra，增强金融推理与搜索能力，新增公司筛选工具并扩展金融数据覆盖范围。</p>
                     <a href="https://openai.com/index/chatgpt-financial-services-updates" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">GPT-6.3 Astra</span><span class="tag">金融服务</span></div>
+                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">GPT-6.3 Astra</span><span class="tag">金融智能体</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">OpenAI 更新模型训练安全论证机制</h3>
-                    <p class="news-summary">OpenAI 介绍如何通过安全论证决定启动或暂停模型训练，说明团队如何综合评估模型对齐、风险隔离与监控措施，为训练决策提供依据。</p>
+                <article class="news-card" data-insight="none">
+                    <h3 class="news-title">OpenAI 更新训练启动与暂停的安全论证机制</h3>
+                    <p class="news-summary">OpenAI 介绍如何利用安全论证决定是否启动或暂停训练，并说明对齐、隔离与监控等方面的评估如何支持相关决策。</p>
                     <a href="https://openai.com/index/openai-safety-cases-update" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">模型安全</span><span class="tag">训练治理</span></div>
+                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">安全论证</span><span class="tag">模型安全</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">Google DeepMind 公布智能体实时安全监督的初步评估</h3>
-                    <p class="news-summary">Google DeepMind 介绍内置安全监督智能体及其初步评估，探索在 AI 智能体执行任务期间开展实时安全监督。</p>
-                    <a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">Google DeepMind</span><span class="tag">实时安全监督</span><span class="tag">智能体安全</span></div>
-                </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="AI for Math" data-insight="none">
                     <h3 class="news-title">Mistral 成立科学研究团队 Mistral Discovery</h3>
-                    <p class="news-summary">Mistral 推出面向科学研究的新团队 Mistral Discovery，计划与物理、化学和数学领域的科学家合作开发开放模型、数据集及科研工具。</p>
+                    <p class="news-summary">Mistral 宣布成立 Mistral Discovery，与物理、化学和数学领域的科学家合作，开发面向科学研究的开放模型、数据集与工具。</p>
                     <a href="https://mistral.ai/news/mistral-discovery/" class="item-link" target="_blank">Read More</a>
                     <div class="item-tags"><span class="tag">Mistral</span><span class="tag">Mistral Discovery</span><span class="tag">科学智能</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">Anthropic 推出可恢复消息功能 Resumable Messages 测试版</h3>
-                    <p class="news-summary">Claude API 新增 Resumable Messages 测试功能。当响应因输出长度限制、服务器超时或暂停而中断时，客户端可提交恢复令牌和已有内容，让 Claude 从中断处继续生成。</p>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">Google DeepMind 公布智能体实时安全监督初步评估</h3>
+                    <p class="news-summary">Google DeepMind 介绍内置安全监督智能体的初步评估，探索在智能体运行过程中提供实时安全监督。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧智能体的工具调用循环中引入内置安全监督智能体，对涉及敏感数据和设备权限的操作进行实时审查，避免仅依赖任务开始前的授权判断，同时控制额外推理时延。</p>
+                    </div>
+                    <a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">Google DeepMind</span><span class="tag">智能体安全</span><span class="tag">实时监督</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">Anthropic 推出可断点续接的 Resumable Messages 测试版</h3>
+                    <p class="news-summary">Anthropic 推出 Resumable Messages 测试版。响应因输出上限、服务器超时或 pause_turn 停止时，可返回续接令牌，客户端提交完整内容块和令牌后继续生成。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧模型调用适配层保存完整响应块与续接令牌，遇到受支持的超时或输出上限时优先续接而非重新生成；令牌与内容应按会话隔离，避免恢复到错误的任务上下文。</p>
+                    </div>
                     <a href="https://platform.claude.com/docs/en/release-notes/overview#resumption" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">Anthropic</span><span class="tag">Claude API</span><span class="tag">可恢复消息</span></div>
+                    <div class="item-tags"><span class="tag">Anthropic</span><span class="tag">Resumable Messages</span><span class="tag">断点续接</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">🧠 Agent Memory</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent Memory">
                     <h3 class="news-title">学习记住什么：面向长期智能体的专用记忆写入模型</h3>
-                    <p class="news-summary">提出基于 Qwen3.5-9B 的 MemoraX-Text-Writer-1.0（MemoraX W1）模型系列，专门负责从交互历史中提取和组织信息，旨在兼顾记忆完整性、结构一致性与输出成本。</p>
+                    <p class="news-summary">研究提出基于 Qwen3.5-9B 的专用记忆写入模型系列 MemoraX W1，针对通用模型仅靠提示词难以兼顾信息完整性、结构一致性和输出成本的问题。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 现有四类记忆抽取流程中引入专用写入模型，统一重要信息筛选与结构化输出，减少通用提示词的多目标负担；端侧部署需考虑模型内存和后台功耗。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37536" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">长期记忆</span><span class="tag">记忆写入</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">MemoraX W1</span><span class="tag">记忆写入</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">BeliefGraph：独立于查询的长期记忆冲突检测与消解</h3>
-                    <p class="news-summary">面向多人长期协作场景，提出 BeliefGraph 共享记忆层，在新事实写入时主动识别跨主题知识冲突，无需等待用户查询，并处理不同成员之间的观点分歧。</p>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">BeliefGraph：不依赖查询的长期记忆冲突检测与消解</h3>
+                    <p class="news-summary">BeliefGraph 面向多人长期共享记忆，在新事实写入时主动检测跨主题冲突，处理新信息使旧判断失效以及不同用户意见不一致的问题。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 的记忆纠正与写入路径增加跨主题冲突检查，新事实写入时同步识别可能失效的关联判断，结合历史时刻查询保留旧记录，避免过期结论再次参与决策。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.36217" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">记忆冲突检测</span><span class="tag">共享记忆</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BeliefGraph</span><span class="tag">记忆冲突</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">具身导航中的情境化记忆</h3>
-                    <p class="news-summary">提出 SCOPE 评测框架，在64个室内场景的128项任务中，区分导航智能体究竟是缺少相关知识，还是未能结合当前位置与历史经验有效利用已有记忆。</p>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">具身导航中的情境化记忆：区分记忆缺失与使用失败</h3>
+                    <p class="news-summary">研究提出 SCOPE，在 64 个室内场景的 128 项任务中考察智能体为何能够正确回忆环境知识，却仍在导航时采取错误行动。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧智能体的行动规划环节增加记忆与当前状态的对应检查，将召回的历史经验结合当前位置和刚执行的动作解释，避免把能够正确复述的知识直接当作下一步行动依据。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37020" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">具身导航</span><span class="tag">情景记忆</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">SCOPE</span><span class="tag">情境记忆</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">将长期记忆视为数据库工作负载：基础、系统与研究前沿</h3>
-                    <p class="news-summary">从数据库系统视角梳理智能体长期记忆，将跨会话持续演化的记忆建模为多数据库协同处理的工作负载，讨论记忆存储、处理与系统设计的研究方向。</p>
-                    <a href="https://arxiv.org/abs/2612.36815" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">长期记忆</span><span class="tag">数据库系统</span></div>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">视频世界模型的空间记忆编码学习</h3>
+                    <p class="news-summary">研究探索面向视频世界模型的空间记忆编码机制，使模型在长轨迹中重新访问某个地点时，能够恢复来自早期观测的视觉信息。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧视觉智能体的空间记忆模块引入可学习的视觉编码机制，压缩长期轨迹中的历史观测，重访地点时恢复相关视觉信息，避免持续保留全部画面占用设备内存。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.36761" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">空间记忆</span><span class="tag">视频世界模型</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">🔁 Agent RSI</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent RSI">
                     <h3 class="news-title">RUA-Arena：机器人智能体递归自我改进基准</h3>
-                    <p class="news-summary">针对由基础模型、代码、技能和记忆组成的机器人智能体，提出 RUA-Arena，比较不同软件框架通过物理试错实现迭代改进的能力，重点考察改进成果的跨环境迁移。</p>
+                    <p class="news-summary">RUA-Arena 将基础模型与代码、技能及记忆组成的软件框架纳入统一评测，关注智能体通过物理试错形成的改进能否迁移至练习环境之外。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">将端侧智能体的代码、技能和记忆作为可独立演化的执行框架，利用实际任务反馈迭代这些组件；将特定环境形成的改进与通用能力分开管理，避免局部经验误用于新场景。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37516" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">递归自我改进</span><span class="tag">机器人智能体</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">RUA-Arena</span><span class="tag">递归自我改进</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">EvolveSPI：提升具身智能体社会主动性的自递归多智能体框架</h3>
-                    <p class="news-summary">借鉴社会学习理论，提出自递归多智能体框架 EvolveSPI，旨在让具身智能体持续改进对复杂社会情境的理解，并主动依据社会规范采取行动。</p>
+                <article class="news-card" data-topic="Agent RSI" data-insight="none">
+                    <h3 class="news-title">EvolveSPI：具身智能体社会主动智能的递归多智能体框架</h3>
+                    <p class="news-summary">EvolveSPI 借鉴社会学习理论，提出自递归多智能体框架，探索具身智能体如何理解细微社会情境，并主动采取符合社会规范的行动。</p>
                     <a href="https://arxiv.org/abs/2612.36417" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">自我进化</span><span class="tag">多智能体</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">EvolveSPI</span><span class="tag">主动智能</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">大语言模型具备研究品味吗？基于 BoLeBench 的分析</h3>
-                    <p class="news-summary">聚焦递归自我改进中的研究方向选择问题，利用 BoLeBench 分析大语言模型能否在实验结果未知、计算资源有限时，判断哪些研究构想更值得投入。</p>
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">大语言模型有科研品味吗？基于 BoLeBench 的分析</h3>
+                    <p class="news-summary">研究通过 BoLeBench 考察大语言模型在递归自我改进中的研究方向判断能力，重点关注计算资源有限时，模型如何在结果未知前选择值得实施的研究想法。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧智能体的自我改进调度器中，将候选方案生成与实施前筛选拆开，先判断哪些改进值得投入有限计算预算，再启动执行，避免对所有候选方案逐一试错。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.35887" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">递归自我改进</span><span class="tag">科研决策</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BoLeBench</span><span class="tag">研究决策</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">📐 AI for Math</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="AI for Math">
                     <h3 class="news-title">利用 Lean 世界模型进行形式化定理证明</h3>
-                    <p class="news-summary">针对神经证明器一次性生成完整证明、缺少中间状态反馈的问题，提出训练 Lean 世界模型，让证明器预测 Lean 的目标状态，探索减少错误假设对后续证明的影响。</p>
+                    <p class="news-summary">研究提出训练 Lean 世界模型，让证明器预测 Lean 的中间目标状态，尝试解决一次性生成完整证明时，错误状态假设导致后续推理偏离的问题。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧数学智能体的证明生成循环中加入 Lean 目标状态预测，按中间状态组织后续证明步骤，并以证明器反馈纠正偏差，避免一次性生成长证明后才发现早期假设错误。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.34760" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">形式化证明</span><span class="tag">Lean</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Lean</span><span class="tag">形式化证明</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">💻 Coding Agent</h2>
                 <div class="news-grid">
-                <article class="news-card">
-                    <h3 class="news-title">DeepSWE-Pro：编程智能体能否完成需求相互依赖的长程任务？</h3>
-                    <p class="news-summary">扩展 DeepSWE，构建包含227项原创任务、94个代码仓库和22种编程语言的长程软件工程基准，研究需求依赖关系、工程复杂度和任务结构如何影响智能体表现。</p>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">DeepSWE-Pro：编程智能体能否完成需求相互依赖的长周期任务？</h3>
+                    <p class="news-summary">DeepSWE-Pro 扩展 DeepSWE，收录来自 94 个代码仓库、覆盖 22 种编程语言的 227 项原创任务，考察工程复杂度与需求依赖关系对智能体表现的影响。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在编程智能体的任务规划器中显式记录工程需求之间的依赖关系，按依赖顺序安排代码修改和验收，任务中断后保留尚未满足的关联需求，避免局部完成被误判为整体完成。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37611" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">长程软件工程</span><span class="tag">编程智能体</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">DeepSWE-Pro</span><span class="tag">长周期任务</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Coding Agent">
                     <h3 class="news-title">PurpAgent：将安全推理融入编程智能体</h3>
-                    <p class="news-summary">提出 PurpAgent Harness，将安全审查与反馈融入自动化软件开发流程，关注如何在有限执行预算内兼顾功能正确性与代码安全性，支持智能体改进生成的实现。</p>
+                    <p class="news-summary">PurpAgent Harness 将安全审查纳入编程智能体的开发流程，关注如何在有限执行预算内提供支持代码修复的反馈，避免功能正确但存在安全问题的实现。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在编程智能体的代码生成与修复循环中接入安全审查反馈，将安全要求与功能验收共同作为交付条件，并为必要的修复保留执行预算，避免功能测试通过后直接交付。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37651" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">编程智能体</span><span class="tag">安全推理</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">PurpAgent</span><span class="tag">安全编程</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">Body-of-Thought：基于全身物理推理的智能体编程评测</h3>
-                    <p class="news-summary">提出 BoTBench 评测基准与 BoTSys 部署框架，研究编程智能体在机器人全身物理推理中的表现，以及如何利用控制抽象和真实环境执行反馈进行适应。</p>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">Body-of-Thought：通过全身物理推理评测智能体编程</h3>
+                    <p class="news-summary">研究提出 BoTBench 与部署框架 BoTSys，考察编程智能体如何利用控制抽象完成机器人全身物理推理，以及如何根据真实执行反馈调整行为。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在机器人编程智能体的执行循环中接入真实设备反馈，让生成的控制代码依据实际动作结果调整后续调用，避免仅凭训练阶段掌握的控制抽象推断全身运动效果。</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37604" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">智能体编程</span><span class="tag">物理推理</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BoTBench</span><span class="tag">机器人编程</span></div>
                 </article></div>
             </section>
             
             <footer class="keywords-footer">
-                <p>Keywords: 长期记忆 / 记忆冲突检测 / 递归自我改进 / 机器人智能体 / 形式化证明 / Lean 世界模型 / 长程软件工程 / 实时安全监督</p>
+                <p>Keywords: MemoraX W1 / BeliefGraph / 递归自我改进 / RUA-Arena / Lean 世界模型 / DeepSWE-Pro / 实时安全监督 / Resumable Messages</p>
             </footer>
         </main>
         <footer class="footer">

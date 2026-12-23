@@ -21,44 +21,48 @@
             <section class="summary-card">
                 <h2 class="section-title">Highlights</h2>
                 <ul class="summary-list">
-                    <li class="summary-item">MemoraX W1 introduces dedicated memory-writing models, while BeliefGraph addresses conflicting information in shared, long-term agent memory.</li>
-<li class="summary-item">RUA-Arena benchmarks recursive self-improvement in robotic agents, examining whether improvements gained through physical practice transfer beyond training environments.</li>
-<li class="summary-item">Lean world models offer a new approach to formal theorem proving by training neural provers to predict intermediate proof states.</li>
-<li class="summary-item">DeepSWE-Pro evaluates long-horizon coding agents across 227 tasks, 94 repositories and 22 programming languages, emphasizing interdependent requirements.</li>
-<li class="summary-item">OpenAI details its safety-case framework for training decisions, Google DeepMind assesses real-time agent oversight, and Mistral launches a dedicated scientific research team.</li>
+                    <li class="summary-item">MemoraX W1 introduces dedicated memory-writing models, while BeliefGraph targets conflicting information at write time. Together, they highlight the importance of controlling what enters long-term agent memory.</li>
+<li class="summary-item">RUA-Arena examines whether improvements acquired through robotic trial and error transfer beyond practice environments, addressing a central challenge in recursive self-improvement.</li>
+<li class="summary-item">Lean world models aim to improve formal theorem proving by predicting intermediate proof states rather than generating entire proofs without feedback.</li>
+<li class="summary-item">DeepSWE-Pro introduces 227 software-engineering tasks across 94 repositories and 22 programming languages, emphasizing interdependent requirements and long-horizon execution.</li>
+<li class="summary-item">OpenAI updated its approach to training safety cases, Google DeepMind reported an early assessment of real-time agent security oversight, and Anthropic launched Resumable Messages in beta.</li>
                 </ul>
             </section>
             
             <section class="category-section">
                 <h2 class="section-title">📣 Lab News</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
                     <h3 class="news-title">The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra</h3>
-                    <p class="news-summary">OpenAI announces an updated ChatGPT for Financial Services powered by GPT-6.3 Astra, featuring stronger financial reasoning, improved financial search, company screening tools and expanded financial data access.</p>
+                    <p class="news-summary">OpenAI announced an updated ChatGPT for Financial Services powered by GPT-6.3 Astra. The release includes stronger financial reasoning, improved financial search, company screening tools and expanded financial data coverage.</p>
                     <a href="https://openai.com/index/chatgpt-financial-services-updates" class="item-link" target="_blank">Read More</a>
                     <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">GPT-6.3 Astra</span><span class="tag">Financial Services</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-insight="none">
                     <h3 class="news-title">An update on OpenAI’s approach to safety cases</h3>
-                    <p class="news-summary">OpenAI explains how safety cases inform decisions about starting or pausing model training runs. The update describes assessments of alignment, containment and monitoring.</p>
+                    <p class="news-summary">OpenAI described how it uses safety cases to determine whether to start or pause model training runs. The disclosed approach encompasses assessments of alignment, containment and monitoring.</p>
                     <a href="https://openai.com/index/openai-safety-cases-update" class="item-link" target="_blank">Read More</a>
                     <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">Safety Cases</span><span class="tag">AI Safety</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
                     <h3 class="news-title">Mistral Discovery: Frontier AI in the hands of scientists</h3>
-                    <p class="news-summary">Mistral launches Mistral Discovery, a dedicated scientific research team developing open models, datasets and tools in collaboration with scientists working in physics, chemistry and mathematics.</p>
+                    <p class="news-summary">Mistral launched Mistral Discovery, a research team focused on scientific applications of AI. The initiative will develop open models, datasets and tools in collaboration with scientists working in physics, chemistry and mathematics.</p>
                     <a href="https://mistral.ai/news/mistral-discovery/" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">Mistral</span><span class="tag">Mistral Discovery</span><span class="tag">AI for Science</span></div>
+                    <div class="item-tags"><span class="tag">Mistral</span><span class="tag">Mistral Discovery</span><span class="tag">Scientific AI</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
                     <h3 class="news-title">Bringing real-time security oversight to AI agents</h3>
-                    <p class="news-summary">Google DeepMind publishes an early assessment of its built-in security oversight agent, exploring real-time supervision of AI agent behavior.</p>
+                    <p class="news-summary">Google DeepMind published an early assessment of its built-in security oversight agent, highlighting real-time supervision of AI agent activity. The supplied announcement does not specify assessment results or deployment scope.</p>
                     <a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">Google DeepMind</span><span class="tag">Agent Safety</span><span class="tag">Real-Time Oversight</span></div>
+                    <div class="item-tags"><span class="tag">Google DeepMind</span><span class="tag">Agent Security</span><span class="tag">Runtime Oversight</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agentic Applications">
                     <h3 class="news-title">Claude Platform release notes — December 22, 2026</h3>
-                    <p class="news-summary">Anthropic launches Resumable Messages in beta. Responses interrupted by token limits, server timeouts or pause conditions can return a resumption token, allowing clients to continue generation from where it stopped.</p>
+                    <p class="news-summary">Anthropic launched Resumable Messages in beta. Responses interrupted by token limits, server timeouts or pause_turn can return a resumption token. Clients can submit completed response blocks with that token to continue generation from the interruption point.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s cross-session task continuation with provider-specific generation checkpoints in the model-call adapter. Preserve completed response blocks alongside the resumption token when permitted, so interrupted generation can continue without replaying completed work or unnecessarily reconstructing the entire response.</p>
+                    </div>
                     <a href="https://platform.claude.com/docs/en/release-notes/overview#resumption" class="item-link" target="_blank">Read More</a>
                     <div class="item-tags"><span class="tag">Anthropic</span><span class="tag">Resumable Messages</span><span class="tag">Claude Platform</span></div>
                 </article></div>
@@ -66,88 +70,124 @@
             <section class="category-section">
                 <h2 class="section-title">🧠 Agent Memory</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent Memory">
                     <h3 class="news-title">Learning What to Remember: Dedicated Memory Writers for Long-Term AI Agents</h3>
-                    <p class="news-summary">Introduces MemoraX-Text-Writer-1.0 (MemoraX W1), a family of dedicated memory-writing models built on Qwen3.5-9B. The approach targets information completeness, structural consistency and output cost when extracting persistent memories from interaction histories.</p>
+                    <p class="news-summary">The paper introduces MemoraX-Text-Writer-1.0 (MemoraX W1), a family of dedicated memory-writing models built on Qwen3.5-9B. It targets the difficulty of balancing information completeness, structural consistency and output cost when general-purpose language models extract memories from interaction histories.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s four-category extraction pipeline with a dedicated memory writer that produces structured records independently of the conversational model. Adapt the specialization approach rather than assuming the reported 9B architecture fits on-device memory and power budgets.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37536" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Memory Writing</span><span class="tag">Long-Term Memory</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">MemoraX W1</span><span class="tag">Memory Writing</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent Memory">
                     <h3 class="news-title">BeliefGraph: Query-Independent Conflict Detection and Resolution for Long-Term Agent Memory</h3>
-                    <p class="news-summary">Presents BeliefGraph, a shared memory layer that detects cross-topic conflicts when new facts are written rather than waiting for retrieval queries. It addresses evolving knowledge and disagreements among multiple users in long-running collaborative environments.</p>
+                    <p class="news-summary">BeliefGraph introduces a shared memory layer that detects cross-topic conflicts when new facts are written, without waiting for a retrieval query. It addresses situations where updated information invalidates an earlier judgment or different participants express conflicting beliefs.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s correction workflow with write-time checks for conflicts across related topics. Flag earlier judgments affected by a new fact before they reappear in retrieval, while preserving historical records for authorized as-of queries instead of silently overwriting them.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.36217" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Conflict Resolution</span><span class="tag">Shared Memory</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BeliefGraph</span><span class="tag">Conflict Resolution</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent Memory">
                     <h3 class="news-title">Situating Memory for Embodied Navigation</h3>
-                    <p class="news-summary">Introduces SCOPE (Situated Correspondence for Past Experience) to distinguish between missing knowledge and failures to apply remembered information during navigation. The evaluation covers 128 tasks across 64 indoor scenes.</p>
+                    <p class="news-summary">SCOPE (Situated Correspondence for Past Experience) investigates whether navigation failures arise from missing knowledge or an inability to apply remembered information. The benchmark covers 128 tasks in 64 indoor scenes and distinguishes factual recall from appropriate action in the current environment.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Add a situated correspondence check between memory retrieval and action selection. Require the planner to connect recalled observations to the current environment and recent actions before executing a navigation step, rather than treating successful factual recall as sufficient evidence for movement.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37020" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Spatial Memory</span><span class="tag">Embodied Navigation</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">SCOPE</span><span class="tag">Embodied Navigation</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">Long-Term Memory as a Database Workload: Foundations, Systems, and Research Frontiers</h3>
-                    <p class="news-summary">Reviews persistent agent memory from a database systems perspective. The tutorial proposes treating evolving, cross-session memories as a workload for multiple complementary database technologies, connecting memory architecture with established storage and processing principles.</p>
-                    <a href="https://arxiv.org/abs/2612.36815" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Memory Systems</span><span class="tag">Polyglot Persistence</span></div>
+                <article class="news-card" data-topic="Agent Memory" data-insight="none">
+                    <h3 class="news-title">Learning a Spatial Memory Codec for Video World Models</h3>
+                    <p class="news-summary">The paper investigates learned spatial memory compression for video world models. Its central problem is recovering visual information from earlier observations when revisiting a location, without retaining every observation throughout a long generated trajectory.</p>
+                    <a href="https://arxiv.org/abs/2612.36761" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Spatial Memory</span><span class="tag">Video World Models</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">🔁 Agent RSI</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent RSI">
                     <h3 class="news-title">RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents</h3>
-                    <p class="news-summary">Introduces a benchmark for comparing robot-use agents that improve their code, skills and memory through physical trial and error. RUA-Arena examines whether improvements made within competing software harnesses transfer beyond their practice environments.</p>
+                    <p class="news-summary">RUA-Arena benchmarks robot-use agents that improve through physical trial and error by modifying their software harnesses, including code, skills and memory. It focuses on comparing competing harnesses and determining whether acquired improvements transfer beyond their practice environments.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Separate the agent’s mutable code, skills and memory from its foundation model in the self-improvement harness. Gate promotion of learned changes on their behavior outside the practice environment so that device-specific trial and error does not become an unreliable default.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37516" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Recursive Self-Improvement</span><span class="tag">Robotics</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">RUA-Arena</span><span class="tag">Self-Improvement</span></div>
                 </article>
-                <article class="news-card">
-                    <h3 class="news-title">EvolveSPI: A Self-Recursive Multi-Agent Framework for Social Proactive Intelligence in Embodied Agents</h3>
-                    <p class="news-summary">Proposes a self-recursive multi-agent framework for improving embodied agents&#x27; social intelligence. Drawing on Social Learning Theory, EvolveSPI targets the ability to interpret nuanced social contexts and proactively apply appropriate social conventions.</p>
-                    <a href="https://arxiv.org/abs/2612.36417" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Self-Improvement</span><span class="tag">Multi-Agent Systems</span></div>
-                </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Agent RSI">
                     <h3 class="news-title">Do LLMs Have Research Taste? An Analysis Using BoLeBench</h3>
-                    <p class="news-summary">Investigates whether LLMs can prioritize promising research ideas before their outcomes are known. BoLeBench examines a key decision-making capability for recursive self-improvement, where limited compute makes selecting worthwhile experiments essential.</p>
+                    <p class="news-summary">BoLeBench examines whether language models can prioritize promising research ideas before their outcomes are known. The study situates this judgment within recursive self-improvement, where limited computational resources constrain which proposed improvements can be implemented and investigated.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Insert an explicit proposal-selection stage before the self-improvement scheduler commits compute to implementing candidate changes. Keep idea generation separate from prioritization so that an on-device agent can allocate its limited execution budget without automatically pursuing every generated proposal.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.35887" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BoLeBench</span><span class="tag">Research Automation</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BoLeBench</span><span class="tag">Research Taste</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent RSI" data-insight="none">
+                    <h3 class="news-title">EvolveSPI: A Self-Recursive Multi-Agent Framework for Social Proactive Intelligence in Embodied Agents</h3>
+                    <p class="news-summary">EvolveSPI proposes a self-recursive multi-agent framework for improving social awareness and proactive behavior in embodied agents. Drawing on Social Learning Theory, it addresses how agents can recognize nuanced social situations and act in accordance with applicable social conventions.</p>
+                    <a href="https://arxiv.org/abs/2612.36417" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">EvolveSPI</span><span class="tag">Social Intelligence</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">📐 AI for Math</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="AI for Math">
                     <h3 class="news-title">Formal Theorem Proving with Lean World Models</h3>
-                    <p class="news-summary">Proposes training neural theorem provers to predict Lean&#x27;s intermediate goal states instead of relying entirely on whole-proof generation. The approach addresses failures caused by incorrect assumptions about evolving proof states during formal reasoning.</p>
+                    <p class="news-summary">The paper proposes training a Lean world model that predicts intermediate goal states during formal proof generation. It targets the limitations of open-loop neural provers, where an incorrect assumption about the proof state can derail an entire proof before Lean checks it.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Add intermediate Lean goal-state prediction to the formal reasoning loop so that subsequent proof steps can account for expected state changes. Keep Lean’s actual verification authoritative, because a predicted state can guide generation but cannot certify a proof.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.34760" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Lean</span><span class="tag">Formal Theorem Proving</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Lean</span><span class="tag">Theorem Proving</span></div>
                 </article></div>
             </section>
             <section class="category-section">
                 <h2 class="section-title">💻 Coding Agent</h2>
                 <div class="news-grid">
-                <article class="news-card">
+                <article class="news-card" data-topic="Coding Agent">
                     <h3 class="news-title">DeepSWE-Pro: Can Coding Agents Complete Long-Horizon Tasks with Interdependent Requirements?</h3>
-                    <p class="news-summary">Extends DeepSWE with 227 original repository-level tasks spanning 94 repositories and 22 programming languages. The benchmark investigates how engineering complexity and dependencies between requirements affect coding agents&#x27; ability to complete long-horizon software development tasks.</p>
+                    <p class="news-summary">DeepSWE-Pro extends DeepSWE with 227 original tasks across 94 repositories and 22 programming languages. It emphasizes interdependent requirements and investigates how engineering demands and task structure affect coding agents’ ability to complete long-horizon repository-level work.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Represent interdependent requirements explicitly in the coding agent’s task planner and retain their completion state across context compaction. This keeps unfinished dependencies visible when long repository tasks exceed the device’s active context budget or execution is interrupted.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37611" class="item-link" target="_blank">Read More</a>
                     <div class="item-tags"><span class="tag">arXiv</span><span class="tag">DeepSWE-Pro</span><span class="tag">Software Engineering</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Coding Agent">
                     <h3 class="news-title">PurpAgent: Integrating Security Reasoning into Coding Agents</h3>
-                    <p class="news-summary">Introduces PurpAgent Harness, a framework that incorporates security reasoning into automated software development. It focuses on providing actionable review feedback so coding agents can improve implementation security within limited execution budgets.</p>
+                    <p class="news-summary">PurpAgent Harness integrates security reasoning into coding-agent workflows. The paper focuses on providing feedback that supports repair within a limited execution budget, recognizing that functionally correct implementations can still introduce security vulnerabilities.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Integrate defensive review feedback into the coding agent’s repair loop before accepting generated changes. Reserve part of the execution budget for addressing security-related feedback so that passing functional checks alone does not trigger automatic acceptance.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37651" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Secure Coding</span><span class="tag">Agent Harness</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">PurpAgent</span><span class="tag">Secure Development</span></div>
                 </article>
-                <article class="news-card">
+                <article class="news-card" data-topic="Coding Agent">
                     <h3 class="news-title">Body-of-Thought: Benchmarking Agentic Programming with Whole-body Physical Reasoning</h3>
-                    <p class="news-summary">Presents BoTBench and BoTSys to evaluate coding agents&#x27; whole-body physical reasoning in robotics. The framework examines how agents use control abstractions during training and adapt their generated programs through real-world execution feedback.</p>
+                    <p class="news-summary">Body-of-Thought introduces BoTBench and BoTSys to investigate whole-body physical reasoning in coding agents. The benchmark and deployment framework examine how agents use control abstractions during training and adapt to real-world execution feedback at test time.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Route real-world execution feedback through the coding agent’s control abstraction layer before revising a robotic program. This keeps adaptation grounded in observed physical behavior rather than generated code alone, while preserving the device controller’s existing safety constraints.</p>
+                    </div>
                     <a href="https://arxiv.org/abs/2612.37604" class="item-link" target="_blank">Read More</a>
-                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Agentic Programming</span><span class="tag">Physical Reasoning</span></div>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">BoTBench</span><span class="tag">Robotic Programming</span></div>
                 </article></div>
             </section>
             
             <footer class="keywords-footer">
-                <p>Keywords: MemoraX W1 / BeliefGraph / RUA-Arena / recursive self-improvement / Lean world models / DeepSWE-Pro / safety cases / Mistral Discovery</p>
+                <p>Keywords: MemoraX W1 / BeliefGraph / SCOPE / RUA-Arena / Lean world models / DeepSWE-Pro / security oversight / Resumable Messages</p>
             </footer>
         </main>
         <footer class="footer">
