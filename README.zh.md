@@ -98,12 +98,33 @@ python scripts/main.py --days 1          # 默认：「上一工作日」（时�
 
 定时：**仅工作日（UTC 周一至周五）每天 08:00** 触发（北京时间 16:00）；周末不跑定时任务。默认 **`--days 1`** 取 **上一工作日**（UTC）：例如 **周一** 构建的是 **上周五** 的 RSS 日期，**周二** 为 **周一**，以此类推。手动 **Run workflow** 或 **push** 触发的运行若在周末，默认也会被脚本跳过（与 `SKIP_WEEKENDS` 有关）；周末补跑可设 **`SKIP_WEEKENDS=false`**、传 **`--force`**，或使用 **`--date YYYY-MM-DD`** 指定要生成的日期（不视为「日常定时」）。
 
+### 5. 技术洞见（可选）
+
+每条新闻可在摘要下附一条 **💡 技术洞见**：对照技术上下文文档，说明这条新闻对 openJiuwen 终端 Agent 研发的增量、可借鉴机制或待验证问题。日报在生成摘要的同一次模型调用中产出洞见；周报复用日报已有的洞见，只对缺少洞见的条目追加一次批量调用。上下文每次运行只读取一次（Notion `GET /v1/pages/{id}/markdown` 或本地文件），按内容哈希缓存在 `.cache/tech_context/`；Notion 失败或返回截断页面时使用上一次有效缓存。没有可用上下文时，日报照旧生成，只是不带洞见。
+
+| `CONTEXT_MODE` | 上下文来源 | 模型 | 输出 |
+|---|---|---|---|
+| `public`（默认，CI） | `NOTION_PUBLIC_PAGE_ID`（不得与 `NOTION_PAGE_ID` 相同）或 `review_status: approved` 的 `PUBLIC_CONTEXT_FILE` | OpenRouter | `docs/`、正常邮件 |
+| `internal` | `NOTION_PAGE_ID` | 仅 `INTERNAL_LLM_*` | 仅 `INTERNAL_OUTPUT_DIR`、`INTERNAL_NOTIFICATION_TO` |
+| `off` | 无 | — | 与原来一致 |
+
+内部模式缺少 `INTERNAL_CONTEXT_APPROVED=true` 或 `INTERNAL_LLM_*` 时拒绝启动，并且不会在 GitHub Actions 中运行。公开输出写入前会过滤：上下文中的内部章节被剔除，问题编号从不渲染，含 Notion 链接、Token、内部问题编号或 `PRIVACY_DENYLIST` 词条的洞见会被删除。`context/public_context.md` 初始为 `review_status: draft`，人工审核并改为 `approved` 之前，CI 不会生成洞见。全部变量见 `.env.example`。
+
+```bash
+python scripts/main.py --dry-run --date 2026-12-17      # 页面与邮件预览写入 .preview/，不发送、不发布
+python scripts/insight_lab.py all --skip-llm             # 本地检查：Notion、解析、匹配、缓存、预览、隐私、历史兼容
+python scripts/insight_lab.py generate --lang zh         # 5 条历史新闻，有/无上下文的洞见对比
+python -m unittest discover -s tests                     # 离线测试
+```
+
 ---
 
 ## 仓库结构（简要）
 
 ```
-scripts/           # 流水线：RSS、LLM、HTML、PDF、邮件
+scripts/           # 流水线：RSS、LLM、HTML、PDF、邮件；insight_lab.py 本地测试入口
+context/           # 经审核的公开技术上下文
+tests/             # 离线单元测试
 docs/              # 站点；各期 HTML 与归档在 git 中由 CI 提交，保证链接长期有效
 .github/workflows/ # daily.yml 定时构建与 Pages 发布
 requirements.txt

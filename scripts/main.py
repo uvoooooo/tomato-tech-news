@@ -6,6 +6,7 @@ import os
 import sys
 import argparse
 import asyncio
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -22,6 +23,8 @@ from config import (
     FOCUS_LOOKBACK_DAYS,
     WEEKLY_WINDOW_DAYS,
     TEST_RECIPIENTS,
+    OUTPUT_DIR,
+    PREVIEW_DIR,
 )
 from rss_fetcher import NewsLoader, company_window, extract_twitter_recap
 from arxiv_fetcher import PaperLoader
@@ -29,7 +32,50 @@ from llm_analyzer import ContentProcessor
 from html_generator import PageBuilder
 from notifier import AlertManager
 from pdf_generator import capture_screenshot
+import insights
 import sent_log
+import tech_context
+
+
+@dataclass
+class RunOptions:
+    mode: tech_context.RunMode
+    dry_run: bool = False
+
+    @property
+    def records_sends(self) -> bool:
+        """Only real public sends go into state/sent.json."""
+        return not self.dry_run and not self.mode.internal
+
+
+def _run_options(args) -> RunOptions:
+    try:
+        mode = tech_context.resolve_run_mode(args.context_mode)
+    except tech_context.ModeError as err:
+        print(f"❌ {err}")
+        sys.exit(2)
+    opts = RunOptions(mode=mode, dry_run=args.dry_run)
+    label = "dry run, nothing is sent or published" if opts.dry_run else "live"
+    print(f"🧭 Context mode: {mode.name} · {label}")
+    return opts
+
+
+def _make_io(opts: RunOptions):
+    """Builder and alert manager for this run's output channel."""
+    if opts.dry_run:
+        root = PREVIEW_DIR
+    elif opts.mode.internal:
+        root = opts.mode.output_dir
+    else:
+        root = OUTPUT_DIR
+    history = [root] if root == OUTPUT_DIR else [root, OUTPUT_DIR]
+    builder = PageBuilder(root, history_roots=history, show_insight_meta=opts.mode.internal)
+    alerts = AlertManager(
+        recipients_override=opts.mode.recipients_override,
+        report_base_url=opts.mode.report_base_url,
+        preview_dir=root if opts.dry_run else None,
+    )
+    return builder, alerts
 
 EMPTY_RSS_MSG = {
     "zh": "RSS 中未找到该日期的条目。",
@@ -100,8 +146,9 @@ def week_window(end_day):
     return end_day - timedelta(days=span - 1), end_day
 
 
-async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
+async def _emit(builder, alerts, report, lang: str, kind: str = "daily", opts: RunOptions = None):
     """Write one language of a report and notify when mail is configured."""
+    opts = opts or RunOptions(mode=tech_context.RunMode(name="off"))
     day = report.get("date", "")
     if report.get("status") == "empty":
         print(f"⚠️ Empty analysis for {lang}.")
@@ -114,15 +161,25 @@ async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
         print(f"📭 Empty for {lang} — skipping email notification.")
         return
 
+    if not opts.mode.internal:
+        report, findings = insights.scrub_public_report(report)
+        for line in findings:
+            print(f"🔒 Privacy check: {line}")
+
     print("[4/5] Generating HTML...")
     html_file = builder.build_daily(report)
+    if opts.dry_run or opts.mode.internal:
+        builder.write_sidecar(report, full=opts.mode.internal)
 
     print("[5/5] Finalizing exports...")
-    pdf_file = str(Path(html_file).with_suffix(".pdf"))
-    try:
-        await capture_screenshot(html_file, pdf_file)
-    except Exception as err:
-        print(f"⚠️ PDF export failed: {err}")
+    if opts.dry_run:
+        print("⏭️ Dry run: PDF export skipped.")
+    else:
+        pdf_file = str(Path(html_file).with_suffix(".pdf"))
+        try:
+            await capture_screenshot(html_file, pdf_file)
+        except Exception as err:
+            print(f"⚠️ PDF export failed: {err}")
 
     total = sum(len(c.get("items", [])) for c in report.get("categories", []))
     if alerts._is_ready():
@@ -137,12 +194,12 @@ async def _emit(builder, alerts, report, lang: str, kind: str = "daily"):
         )
         # Only record a real send, so a failed email is retried by the next run.
         # Test sends never count, or subscribers would never get that issue.
-        if sent and alerts.recipients_for_locale(lang) and not TEST_RECIPIENTS:
+        if sent and alerts.recipients_for_locale(lang) and not TEST_RECIPIENTS and opts.records_sends:
             sent_log.mark_sent(kind, day, lang)
     print(f"\n✨ Done ({lang}): processed {total} items for {day}.")
 
 
-async def run_weekly(args):
+async def run_weekly(args, opts: RunOptions):
     """One report covering the week that ends on the latest finished Friday."""
     langs = languages_for_pipeline(args.language)
     if args.date:
@@ -154,28 +211,30 @@ async def run_weekly(args):
     end_s = end.strftime("%Y-%m-%d")
     print(f"📅 Week: {start_s} → {end_s} | Report language(s): {', '.join(langs)}")
 
-    alerts = AlertManager()
-    builder = PageBuilder()
+    builder, alerts = _make_io(opts)
 
     try:
         await _run_weekly_body(
-            langs, start_s, end_s, alerts, builder, resend=args.resend
+            langs, start_s, end_s, alerts, builder, resend=args.resend, opts=opts
         )
     except Exception as err:
         print(f"\n Pipeline Error: {err}")
         sys.exit(1)
 
 
-def _already_sent(kind: str, day: str, lang: str, resend: bool) -> bool:
+def _already_sent(kind: str, day: str, lang: str, resend: bool, opts: RunOptions = None) -> bool:
     """True when this report went out before and nobody asked for a resend."""
+    if opts is not None and not opts.records_sends:
+        return False
     if resend or TEST_RECIPIENTS or not sent_log.was_sent(kind, day, lang):
         return False
     print(f"⏭️ {kind} {day} ({lang}) was already emailed. Use --resend to send again.")
     return True
 
 
-async def _run_weekly_body(langs, start_s, end_s, alerts, builder, resend=False):
-    langs = [lang for lang in langs if not _already_sent("weekly", end_s, lang, resend)]
+async def _run_weekly_body(langs, start_s, end_s, alerts, builder, resend=False, opts: RunOptions = None):
+    opts = opts or RunOptions(mode=tech_context.RunMode(name="off"))
+    langs = [lang for lang in langs if not _already_sent("weekly", end_s, lang, resend, opts)]
     if not langs:
         return
     print("\n[1/4] Reading this week's dailies...")
@@ -198,7 +257,9 @@ async def _run_weekly_body(langs, start_s, end_s, alerts, builder, resend=False)
             )
         return
 
-    ai = ContentProcessor()
+    # One context sync per run; every language and item shares it.
+    ctx_load = tech_context.load_context(opts.mode)
+    ai = ContentProcessor(tech_context=ctx_load, mode=opts.mode)
     for lang in langs:
         items = collected[lang]
         print(f"\n========== Language: {lang} ==========")
@@ -216,7 +277,7 @@ async def _run_weekly_body(langs, start_s, end_s, alerts, builder, resend=False)
         report["kind"] = "weekly"
         report["window_start"] = start_s
         report["window_end"] = end_s
-        await _emit(builder, alerts, report, lang, kind="weekly")
+        await _emit(builder, alerts, report, lang, kind="weekly", opts=opts)
 
 
 async def run_pipeline():
@@ -253,14 +314,26 @@ async def run_pipeline():
         action="store_true",
         help="Regenerate and email a report even if it was already sent (see state/sent.json)",
     )
+    cli.add_argument(
+        "--dry-run",
+        action="store_true",
+        help=f"Write pages and mail previews to {PREVIEW_DIR}/ only: no email, no PDF, no sent.json, docs/ untouched",
+    )
+    cli.add_argument(
+        "--context-mode",
+        choices=["public", "internal", "off"],
+        default=None,
+        help="Technical-insight context. Default: CONTEXT_MODE env, else public",
+    )
     args = cli.parse_args()
 
-    if not OPENROUTER_API_KEY:
+    opts = _run_options(args)
+    if not opts.mode.internal and not OPENROUTER_API_KEY:
         print("❌ Error: OPENROUTER_API_KEY not found.")
         sys.exit(1)
 
     if args.weekly:
-        await run_weekly(args)
+        await run_weekly(args, opts)
         return
 
     # Weekends: no scheduled daily unless backfilling (--date) or --force / SKIP_WEEKENDS=false
@@ -281,12 +354,11 @@ async def run_pipeline():
     print(f"📅 Target: {target_day} | Report language(s): {', '.join(langs)}")
 
     # A repeated trigger must not mail (or rebuild) an issue that already went out.
-    langs = [lang for lang in langs if not _already_sent("daily", target_day, lang, args.resend)]
+    langs = [lang for lang in langs if not _already_sent("daily", target_day, lang, args.resend, opts)]
     if not langs:
         return
 
-    alerts = AlertManager()
-    builder = PageBuilder()
+    builder, alerts = _make_io(opts)
 
     try:
         print("\n[1/5] Fetching sources...")
@@ -340,7 +412,9 @@ async def run_pipeline():
             "window_end": target_day,
         }
 
-        ai = ContentProcessor()
+        # One context sync per run; every language and item shares it.
+        ctx_load = tech_context.load_context(opts.mode)
+        ai = ContentProcessor(tech_context=ctx_load, mode=opts.mode)
         builder.write_styles()
 
         for lang in langs:
@@ -350,7 +424,7 @@ async def run_pipeline():
             report["kind"] = "daily"
             report["window_start"] = bundle["window_start"]
             report["window_end"] = bundle["window_end"]
-            await _emit(builder, alerts, report, lang, kind="daily")
+            await _emit(builder, alerts, report, lang, kind="daily", opts=opts)
 
     except Exception as e:
         print(f"\n Pipeline Error: {e}")

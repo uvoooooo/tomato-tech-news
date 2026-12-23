@@ -185,6 +185,30 @@ class PaperLoader:
         return match.group(1) if match else None
 
 
+def fetch_abstracts(ids: List[str]) -> Dict[str, str]:
+    """Abstracts for known arXiv ids in one request. Empty dict on any failure."""
+    unique = list(dict.fromkeys(i for i in ids if i))[:50]
+    if not unique:
+        return {}
+    try:
+        resp = requests.get(
+            ARXIV_API_URL,
+            params={"id_list": ",".join(unique), "max_results": len(unique)},
+            timeout=ARXIV_TIMEOUT,
+            headers={"User-Agent": "TomatoNews/2.0 (mailto:local)"},
+        )
+        resp.raise_for_status()
+    except requests.RequestException as err:
+        print(f"⚠️ arXiv abstract lookup failed: {err}")
+        return {}
+    found = {}
+    for entry in feedparser.parse(resp.content).entries:
+        match = re.search(r"(\d{4}\.\d{4,5})", entry.get("id", "") or "")
+        if match:
+            found[match.group(1)] = _plain(entry.get("summary", ""))
+    return found
+
+
 def _plain(text: str) -> str:
     """Collapse markup and whitespace from an arXiv field."""
     cleaned = re.sub(r"<[^>]+>", " ", text or "")

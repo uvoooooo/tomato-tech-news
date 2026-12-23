@@ -93,6 +93,13 @@ jobs:
           SKIP_WEEKENDS: ${{ vars.SKIP_WEEKENDS || 'true' }}
           # Optional override; if unset/empty, Python uses DEFAULT_NEWS_DATE_TZ in scripts/config.py
           NEWS_DATE_TZ: ${{ vars.NEWS_DATE_TZ }}
+          # Technical insights. CI is public: only a reviewed public context is read.
+          # NOTION_PAGE_ID (the internal page) is deliberately not passed here.
+          CONTEXT_MODE: public
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_VERSION: ${{ vars.NOTION_VERSION || '2026-12-01' }}
+          NOTION_PUBLIC_PAGE_ID: ${{ secrets.NOTION_PUBLIC_PAGE_ID }}
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
         run: |
           export PYTHONPATH=$PYTHONPATH:$(pwd)/scripts
           if [ "${{ github.event.schedule }}" = "0 8 * * 6" ] || [ "${{ github.event.inputs.weekly }}" = "true" ]; then

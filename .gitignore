@@ -51,3 +51,12 @@ docs/*preview.html
 
 # Format
 format/
+
+# Technical-insight context: Notion cache (raw page + parsed context), local
+# previews, internal-mode output, and the local privacy denylist. Never commit.
+.cache/
+.preview/
+internal_reports/
+.privacy_denylist
+context/*.local.md
+docs/*.insights.json

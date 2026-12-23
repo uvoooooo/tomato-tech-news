@@ -4,7 +4,9 @@ Responsible for sending success, empty, or error notifications via email.
 Supports legacy NOTIFICATION_TO or split NOTIFICATION_TO_ZH / NOTIFICATION_TO_EN lists.
 """
 import os
+import re
 import smtplib
+from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
@@ -145,7 +147,7 @@ def build_inline_report_email(
         heading = f"{cat.get('icon', '')} {cat.get('name', '')}".strip()
         blocks.append(_section_label(heading, top=gap, after=24))
         for item in items:
-            blocks.append(_card_row(item, ui.get("read_more", "Read More")))
+            blocks.append(_card_row(item, ui.get("read_more", "Read More"), ui.get("insight_label", "")))
         gap = 28
 
     body_rows = "\n".join(blocks)
@@ -196,6 +198,10 @@ def build_inline_report_email(
             plain_lines.append(f"* {title}")
             if summary:
                 plain_lines.append(f"  {summary}")
+            insight = str(item.get("technical_insight") or "").strip()
+            if insight:
+                sep = "：" if loc == "zh" else ": "
+                plain_lines.append(f"  {ui.get('insight_label', '💡')}{sep}{insight}")
             if url:
                 plain_lines.append(f"  {url}")
         plain_lines.append("")
@@ -231,9 +237,25 @@ def _highlight_row(text: str) -> str:
             </td></tr>"""
 
 
-def _card_row(item: Dict[str, Any], read_more_label: str) -> str:
+def _insight_row(text: str, label: str) -> str:
+    # Left rule on the cell, not a separate bar cell: Android dark mode and Outlook
+    # both keep a cell border, and padding (never spacer rows) gives the rhythm.
+    return (
+        '<tr><td style="padding:12px 0 0;">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+        '<td bgcolor="#0d0d0d" style="padding:10px 14px 12px;background:#0d0d0d;border-left:2px solid #3a3a3a;">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
+        f'<tr><td style="padding:0 0 4px;font-family:{_FONT};font-size:12px;line-height:18px;'
+        f'font-weight:700;letter-spacing:0.06em;color:#888888;">{escape(label)}</td></tr>'
+        f'<tr><td style="font-family:{_FONT};font-size:14px;line-height:22px;color:#bbbbbb;">{escape(text)}</td></tr>'
+        '</table></td></tr></table></td></tr>'
+    )
+
+
+def _card_row(item: Dict[str, Any], read_more_label: str, insight_label: str = "") -> str:
     title = str(item.get("title") or "").strip()
     summary = str(item.get("summary") or "").strip()
+    insight = str(item.get("technical_insight") or "").strip()
     url = str(item.get("url") or "").strip()
     tags = [str(tag).strip() for tag in (item.get("tags") or []) if str(tag).strip()][:4]
     safe_title = escape(title)
@@ -248,6 +270,9 @@ def _card_row(item: Dict[str, Any], read_more_label: str) -> str:
         f'line-height:22px;color:#cccccc;">{escape(summary)}</td></tr>'
         if summary
         else ""
+    )
+    insight_html = (
+        "\n                " + _insight_row(insight, insight_label or "💡 Technical Insight") if insight else ""
     )
     more_html = ""
     if url:
@@ -274,7 +299,7 @@ def _card_row(item: Dict[str, Any], read_more_label: str) -> str:
             <tr><td style="padding:0 0 28px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr><td style="font-family:{_FONT};font-size:18px;line-height:26px;font-weight:700;color:#ffffff;">{title_html}</td></tr>
-                {summary_html}
+                {summary_html}{insight_html}
                 {more_html}
                 {tags_html}
               </table>
@@ -293,9 +318,16 @@ class AlertManager:
         self.repo = os.getenv("GITHUB_REPOSITORY")
         self.run_id = os.getenv("GITHUB_RUN_ID")
         self.gh_url = os.getenv("GITHUB_SERVER_URL", "https://github.com")
+        # Internal mode: only these addresses, whatever the public lists say.
+        self.recipients_override: Optional[List[str]] = kwargs.get("recipients_override")
+        self.report_base_url: str = kwargs.get("report_base_url") or ""
+        # Dry run: write the mail to this folder instead of sending it.
+        self.preview_dir: Optional[str] = kwargs.get("preview_dir")
 
     def recipients_for_locale(self, mail_locale: str) -> List[str]:
         """Recipients who should receive templates + links for this mail locale."""
+        if self.recipients_override is not None:
+            return list(self.recipients_override)
         if TEST_RECIPIENTS:
             return list(TEST_RECIPIENTS)
         if use_split_notification_recipients():
@@ -307,6 +339,8 @@ class AlertManager:
         return list(NOTIFICATION_RECIPIENTS)
 
     def _has_any_recipient(self) -> bool:
+        if self.recipients_override is not None:
+            return bool(self.recipients_override)
         if TEST_RECIPIENTS:
             return True
         if use_split_notification_recipients():
@@ -314,6 +348,8 @@ class AlertManager:
         return bool(NOTIFICATION_RECIPIENTS)
 
     def _is_ready(self) -> bool:
+        if self.preview_dir:
+            return True
         return bool(self.host and self.sender and self.secret and self._has_any_recipient())
 
     def notify_success(
@@ -328,7 +364,7 @@ class AlertManager:
     ) -> bool:
         """Send success email in mail_locale. Weekly links point at week-{day}-{lang}.html."""
         recipients = self.recipients_for_locale(mail_locale)
-        if not recipients:
+        if not recipients and not self.preview_dir:
             return True
 
         loc = mail_locale if mail_locale in MAIL else "en"
@@ -353,7 +389,7 @@ class AlertManager:
             payload.setdefault("window_end", window_end)
         if payload.get("categories"):
             html, plain = build_inline_report_email(payload, link, loc)
-            return self._dispatch(subj, html, plain, recipients)
+            return self._dispatch(subj, html, plain, recipients, preview_tag=loc)
 
         # Fallback when callers have no report body (legacy helpers).
         safe_href = escape(link, quote=True)
@@ -471,7 +507,7 @@ class AlertManager:
         return f"https://{owner}.github.io/{name}"
 
     def _build_report_link(self, day: str, lang: str = "zh", kind: str = "daily") -> str:
-        raw_base = GITHUB_PAGES_URL or os.getenv("GITHUB_PAGES_URL", "")
+        raw_base = self.report_base_url or GITHUB_PAGES_URL or os.getenv("GITHUB_PAGES_URL", "")
         base = self._normalize_pages_base(raw_base)
         if not base:
             base = self._infer_github_pages_base()
@@ -491,7 +527,10 @@ class AlertManager:
         html_body: str,
         plain_body: Optional[str],
         recipients: List[str],
+        preview_tag: str = "",
     ) -> bool:
+        if self.preview_dir:
+            return self._write_preview(subject, html_body, plain_body, recipients, preview_tag)
         if not self._is_ready():
             print("⚠️ SMTP not configured, skipping email.")
             return False
@@ -516,6 +555,17 @@ class AlertManager:
         except Exception as e:
             print(f"❌ Alert dispatch failed: {e}")
             return False
+
+    def _write_preview(self, subject: str, html_body: str, plain_body: Optional[str], recipients: List[str],
+                       tag: str = "") -> bool:
+        """Dry run: save the message locally. Returns False so nothing counts as sent."""
+        folder = Path(self.preview_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^A-Za-z0-9]+", "-", f"{subject} {tag}").strip("-").lower()[:64] or "mail"
+        (folder / f"mail-{slug}.html").write_text(html_body, encoding="utf-8")
+        (folder / f"mail-{slug}.txt").write_text(plain_body or "", encoding="utf-8")
+        print(f"📨 Dry run: mail not sent ({len(recipients)} recipient(s) skipped); preview at {folder}/mail-{slug}.html")
+        return False
 
     def _sanitize(self, text: str) -> str:
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

@@ -83,6 +83,54 @@ def _get_env_int(key: str, default: int) -> int:
 
 COMPANY_POSTS_PER_FEED = _get_env_int("COMPANY_POSTS_PER_FEED", 4)
 
+
+def _get_env_bool(key: str, default: bool = False) -> bool:
+    raw = os.getenv(key)
+    if raw is None or str(raw).strip() == "":
+        return default
+    return str(raw).strip().lower() in ("1", "true", "yes", "on")
+
+
+# --- Technical insights (Notion-driven context) -------------------------------
+# CONTEXT_MODE:
+#   public   (default) only a reviewed public context is used: NOTION_PUBLIC_PAGE_ID,
+#            or PUBLIC_CONTEXT_FILE once its front matter says review_status: approved.
+#   internal the internal Notion page (NOTION_PAGE_ID). Needs INTERNAL_CONTEXT_APPROVED=true,
+#            an internal model (INTERNAL_LLM_*), and never runs in GitHub Actions.
+#            Output goes to INTERNAL_OUTPUT_DIR and INTERNAL_NOTIFICATION_TO only.
+#   off      no insights; the summary pipeline runs exactly as before.
+CONTEXT_MODE = (os.getenv("CONTEXT_MODE") or "public").strip().lower()
+NOTION_TOKEN = os.getenv("NOTION_TOKEN", "")
+NOTION_PAGE_ID = os.getenv("NOTION_PAGE_ID", "")
+NOTION_PUBLIC_PAGE_ID = os.getenv("NOTION_PUBLIC_PAGE_ID", "")
+NOTION_VERSION = os.getenv("NOTION_VERSION", "2026-12-01")
+NOTION_TIMEOUT = _get_env_int("NOTION_TIMEOUT", 20)
+NOTION_MAX_RETRIES = _get_env_int("NOTION_MAX_RETRIES", 4)
+# A truncated page or one with unknown blocks never replaces a valid cache.
+# With no cache at all it is only used when this is true.
+NOTION_ALLOW_PARTIAL = _get_env_bool("NOTION_ALLOW_PARTIAL", False)
+
+PUBLIC_CONTEXT_FILE = os.getenv("PUBLIC_CONTEXT_FILE", "context/public_context.md")
+TECH_CONTEXT_CACHE_DIR = os.getenv("TECH_CONTEXT_CACHE_DIR", ".cache/tech_context")
+TECH_CONTEXT_CACHE_WARN_DAYS = _get_env_int("TECH_CONTEXT_CACHE_WARN_DAYS", 14)
+INSIGHT_CONTEXT_CHAR_BUDGET = _get_env_int("INSIGHT_CONTEXT_CHAR_BUDGET", 6000)
+INSIGHT_MIN_CONFIDENCE = (os.getenv("INSIGHT_MIN_CONFIDENCE") or "medium").strip().lower()
+
+INTERNAL_CONTEXT_APPROVED = _get_env_bool("INTERNAL_CONTEXT_APPROVED", False)
+INTERNAL_LLM_BASE_URL = os.getenv("INTERNAL_LLM_BASE_URL", "")
+INTERNAL_LLM_API_KEY = os.getenv("INTERNAL_LLM_API_KEY", "")
+INTERNAL_LLM_MODEL = os.getenv("INTERNAL_LLM_MODEL", "")
+INTERNAL_OUTPUT_DIR = os.getenv("INTERNAL_OUTPUT_DIR", "internal_reports")
+INTERNAL_REPORT_BASE_URL = os.getenv("INTERNAL_REPORT_BASE_URL", "")
+
+# Local previews for --dry-run. Never published.
+PREVIEW_DIR = os.getenv("PREVIEW_DIR", ".preview")
+
+# Extra terms that must never reach public output (comma-separated), plus an
+# optional local file with one term per line. Keep real names out of git.
+PRIVACY_DENYLIST = os.getenv("PRIVACY_DENYLIST", "")
+PRIVACY_DENYLIST_FILE = os.getenv("PRIVACY_DENYLIST_FILE", ".privacy_denylist")
+
 # Email Notification Configuration (SMTP)
 SMTP_HOST = os.getenv("SMTP_HOST")
 SMTP_PORT = _get_env_int("SMTP_PORT", 587)
@@ -103,6 +151,8 @@ NOTIFICATION_RECIPIENTS = _parse_email_list(NOTIFICATION_TO)
 # Split lists: if either is non-empty in env, routing uses language-specific templates + report links
 NOTIFICATION_TO_ZH = _parse_email_list(os.getenv("NOTIFICATION_TO_ZH"))
 NOTIFICATION_TO_EN = _parse_email_list(os.getenv("NOTIFICATION_TO_EN"))
+# Internal mode mails only these addresses, never the public lists above.
+INTERNAL_NOTIFICATION_TO = _parse_email_list(os.getenv("INTERNAL_NOTIFICATION_TO"))
 # Manual test sends: when set, every email goes only here and nothing is recorded as sent.
 TEST_RECIPIENTS = _parse_email_list(os.getenv("TEST_RECIPIENT"))
 
@@ -153,6 +203,7 @@ I18N = {
         "weekly_empty": "这一周的日报里没有条目。",
         "keywords": "Keywords",
         "read_more": "Read More",
+        "insight_label": "💡 技术洞见",
         "empty_title": "No News Today",
         "empty_focus": "这一窗口里没有和关注话题相关的条目。",
         "back_to_home": "返回首页",
@@ -180,6 +231,7 @@ I18N = {
         "weekly_empty": "The dailies in this week had no items.",
         "keywords": "Keywords",
         "read_more": "Read More",
+        "insight_label": "💡 Technical Insight",
         "empty_title": "No News Today",
         "empty_focus": "No items in this window matched the focus topics.",
         "back_to_home": "Back to Home",

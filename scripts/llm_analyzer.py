@@ -18,24 +18,41 @@ from config import (
     I18N,
     LAB_SECTION,
 )
+import insights
+import tech_context as tc
+from arxiv_fetcher import fetch_abstracts
+
+ARXIV_ID = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", re.I)
+
 
 class ContentProcessor:
     """Orchestrates AI-driven news analysis and summarization"""
     
-    def __init__(self, key: str = None, endpoint: str = None):
+    def __init__(self, key: str = None, endpoint: str = None, tech_context=None, mode=None):
         """
         Initialize the processor with API credentials
         Args:
             key: OpenRouter API key. Defaults to config.
             endpoint: API base URL. Defaults to config.
+            tech_context: ContextLoad (or parsed context dict) shared by the whole run.
+                None keeps the original summary-only prompt.
+            mode: tech_context.RunMode. Internal mode uses the internal model.
         """
-        self.api_key = key or OPENROUTER_API_KEY
-        self.api_url = endpoint or OPENROUTER_BASE_URL
-        self.engine = OPENROUTER_MODEL
+        self.mode = mode
+        internal = bool(mode and mode.internal)
+        self.internal = internal
+        self.api_key = key or (mode.llm_api_key if internal else OPENROUTER_API_KEY)
+        self.api_url = endpoint or (mode.llm_base_url if internal else OPENROUTER_BASE_URL)
+        self.engine = mode.llm_model if internal else OPENROUTER_MODEL
         self.token_limit = CLAUDE_MAX_TOKENS
-        
+        if isinstance(tech_context, tc.ContextLoad):
+            tech_context = tech_context.context
+        self.context = tech_context
+
         if not self.api_key:
-            raise EnvironmentError("Missing OPENROUTER_API_KEY in environment")
+            raise EnvironmentError(
+                "Missing INTERNAL_LLM_API_KEY" if internal else "Missing OPENROUTER_API_KEY in environment"
+            )
             
         try:
             self.api_client = OpenAI(base_url=self.api_url, api_key=self.api_key)
@@ -123,12 +140,16 @@ The order array must contain each of these ids once: {ids}
             cards = []
             for item in ordered_items:
                 tags = list(item.get("dates") or []) + list(item.get("tags") or [])
-                cards.append({
+                card = {
                     "title": item.get("title", ""),
                     "summary": item.get("summary", ""),
                     "url": item.get("url", ""),
                     "tags": tags[:4],
-                })
+                }
+                for key in ("technical_insight", "primary_topic", "insight_status"):
+                    if item.get(key):
+                        card[key] = item[key]
+                cards.append(card)
             kept += len(cards)
             categories.append({
                 "key": category,
@@ -142,7 +163,7 @@ The order array must contain each of these ids once: {ids}
             summary = [item["summary"] for item in top[:5] if item.get("summary")]
 
         print(f"✅ Weekly keeps all {kept} items in {len(categories)} sections")
-        return {
+        report = {
             "status": "success",
             "date": date_tag,
             "lang": language,
@@ -151,6 +172,100 @@ The order array must contain each of these ids once: {ids}
             "keywords": keywords[:8],
             "categories": categories,
         }
+        self.fill_missing_insights(report, language)
+        return report
+
+    def _chat(self, prompt: str, temperature: float, guard: bool) -> str:
+        messages = [{"role": "user", "content": prompt}]
+        if guard:
+            messages.insert(0, {"role": "system", "content": insights.SYSTEM_GUARD})
+        chat_response = self.api_client.chat.completions.create(
+            model=self.engine,
+            max_tokens=self.token_limit,
+            temperature=temperature,
+            messages=messages,
+        )
+        return chat_response.choices[0].message.content or ""
+
+    def generate_insights(
+        self,
+        items: List[Dict[str, Any]],
+        language: str,
+        context: Optional[Dict[str, Any]] = "default",
+    ) -> List[Dict[str, Any]]:
+        """
+        One batched request for items that already have a summary.
+        items need title, summary, url; abstract is used when present.
+        context=None asks for insights without any technical context (for comparison).
+        """
+        ctx = self.context if context == "default" else context
+        batch = []
+        for index, item in enumerate(items, 1):
+            entry = dict(item)
+            entry["id"] = str(index)
+            batch.append(entry)
+        prompt = insights.batch_prompt(batch, language, ctx, public=not self.internal, internal=self.internal)
+        parsed = self._load_json(self._chat(prompt, temperature=0.3, guard=True))
+        by_id = {str(e.get("id")): e for e in parsed.get("items") or [] if isinstance(e, dict)}
+        known = tc.context_question_ids(ctx)
+        results = []
+        for entry in batch:
+            hint, _ = insights.item_topics(entry.get("title", ""), entry.get("abstract") or entry.get("summary", ""))
+            card, reason = insights.finalize_item(
+                {k: v for k, v in entry.items() if k not in ("id", "abstract", "category_key")},
+                by_id.get(entry["id"]) or {},
+                language,
+                known,
+                hint,
+            )
+            card["drop_reason"] = reason
+            results.append(card)
+        return results
+
+    def fill_missing_insights(self, report: Dict[str, Any], language: str, limit: int = 30) -> None:
+        """Weekly: generate insights only for items whose dailies never had one."""
+        if self.context is None:
+            return
+        pending = []
+        for cat in report.get("categories") or []:
+            for item in cat.get("items") or []:
+                reused = item.get("technical_insight")
+                if reused and insights.reject_reason(reused, item.get("summary", ""), language):
+                    item["technical_insight"] = None
+                    item["insight_status"] = "null"
+                if not item.get("technical_insight") and item.get("insight_status") != "null":
+                    pending.append(item)
+        if not pending:
+            return
+        pending = pending[:limit]
+        ids = []
+        for item in pending:
+            match = ARXIV_ID.search(item.get("url") or "")
+            if match:
+                ids.append(match.group(1))
+        abstracts = fetch_abstracts(ids)
+        batch = []
+        for item in pending:
+            match = ARXIV_ID.search(item.get("url") or "")
+            batch.append({
+                "title": item.get("title", ""),
+                "summary": item.get("summary", ""),
+                "url": item.get("url", ""),
+                "abstract": abstracts.get(match.group(1), "") if match else "",
+            })
+        print(f"🤖 Generating insights for {len(batch)} weekly items without one ({language})...")
+        try:
+            results = self.generate_insights(batch, language)
+        except Exception as err:
+            print(f"⚠️ Weekly insight pass failed, keeping items without insights: {err}")
+            return
+        made = 0
+        for item, card in zip(pending, results):
+            for key in insights.INSIGHT_FIELDS:
+                if key in card:
+                    item[key] = card[key]
+            made += 1 if card.get("technical_insight") else 0
+        print(f"✅ Weekly insights: {made}/{len(batch)} kept")
 
     def _load_json(self, text: str) -> Dict[str, Any]:
         clean_text = text.strip()
@@ -189,24 +304,30 @@ The order array must contain each of these ids once: {ids}
             )
 
         print(f"🤖 Requesting AI analysis ({language})...")
-        instruction = self._compose_instruction(raw_data, date_tag, language)
-        
+        if self.context is not None:
+            try:
+                return self._analyze(raw_data, date_tag, language, with_insights=True)
+            except Exception as err:
+                # Insights are optional: fall back to the original summary-only request.
+                print(f"⚠️ Analysis with insights failed ({err}); retrying without insights.")
         try:
-            chat_response = self.api_client.chat.completions.create(
-                model=self.engine,
-                max_tokens=self.token_limit,
-                temperature=0.25,
-                messages=[{"role": "user", "content": instruction}]
-            )
-            raw_output = chat_response.choices[0].message.content
-            print(f"✅ AI analysis complete ({len(raw_output)} chars)")
-            parsed = self._decode_ai_output(raw_output, date_tag, language)
-            return self._keep_known_lab_urls(parsed, raw_data)
+            return self._analyze(raw_data, date_tag, language, with_insights=False)
         except Exception as err:
             print(f"❌ AI processing error: {err}")
             return self._create_emergency_fallback(raw_data, date_tag)
 
-    def _compose_instruction(self, data: Dict[str, Any], date: str, lang: str) -> str:
+    def _analyze(self, raw_data: Dict[str, Any], date_tag: str, language: str, with_insights: bool) -> Dict[str, Any]:
+        instruction = self._compose_instruction(raw_data, date_tag, language, with_insights)
+        raw_output = self._chat(instruction, temperature=0.25, guard=with_insights)
+        print(f"✅ AI analysis complete ({len(raw_output)} chars)")
+        parsed, raw_items = self._decode_ai_output(raw_output, date_tag, language)
+        parsed = self._keep_known_lab_urls(parsed, raw_data)
+        if with_insights and parsed.get("status") == "success":
+            counts = insights.attach_insights(parsed, raw_items, language, self.context)
+            print(f"💡 Insights: {counts['ok']} kept, {counts['null']} null ({counts['dropped']} dropped by checks)")
+        return parsed
+
+    def _compose_instruction(self, data: Dict[str, Any], date: str, lang: str, with_insights: bool = False) -> str:
         """Build the structured prompt for the AI"""
         lang_label = "中文" if lang == "zh" else "English"
         topic_list = "\n".join([
@@ -215,9 +336,23 @@ The order array must contain each of these ids once: {ids}
             for topic in FOCUS_TOPICS
         ])
         keys = " / ".join(topic["key"] for topic in FOCUS_TOPICS)
-        papers = self._format_papers(data.get("papers") or [])
-        posts = self._format_posts(data.get("company_posts") or [])
+        papers = self._format_papers(data.get("papers") or [], hints=with_insights)
+        posts = self._format_posts(data.get("company_posts") or [], hints=with_insights)
         recap = (data.get("content") or "").strip() or "(none)"
+        insight_context = ""
+        insight_task = ""
+        item_extra = ""
+        if with_insights:
+            insight_context = "\n" + insights.context_section(self._daily_context_block(data)) + "\n"
+            insight_task = "\n" + insights.insight_rules(lang, public=not self.internal) + "\n"
+            item_extra = (
+                ',\n          "primary_topic": "Agent Memory",'
+                '\n          "related_topics": [],'
+                '\n          "matched_question_ids": ["<ids of matching Open questions, if any>"],'
+                '\n          "technical_insight": "One technical judgement, or null",'
+                '\n          "insight_confidence": "medium",'
+                '\n          "insight_basis": "analysis"'
+            )
         lab = LAB_SECTION
         highlight_rule = (
             "2. summary: up to 5 highlights, each under 50 words, drawn only from kept items. "
@@ -257,7 +392,7 @@ Lab posts: {data.get('company_start', date)} through {data.get('company_end', da
 
 [AI Twitter Recap]
 {recap}
-
+{insight_context}
 ---
 
 [Tasks]
@@ -273,7 +408,7 @@ Lab posts: {data.get('company_start', date)} through {data.get('company_end', da
    Do not invent papers, titles, or URLs.
 4. keywords: 5-8 specific terms that appear in the kept items.
 5. theme: "blue".
-
+{insight_task}
 [Output Format]
 Strict JSON only:
 ```json
@@ -294,7 +429,7 @@ Strict JSON only:
           "title": "Short Title",
           "summary": "Brief summary",
           "url": "https://arxiv.org/abs/0000.00000",
-          "tags": ["arXiv", "SWE-bench"]
+          "tags": ["arXiv", "SWE-bench"]{item_extra}
         }}
       ]
     }}
@@ -303,10 +438,7 @@ Strict JSON only:
 ```
 """
 
-    def _format_papers(self, papers: list, per_topic: int = 5) -> str:
-        """Render a balanced arXiv shortlist, capped per topic."""
-        if not papers:
-            return "(none)"
+    def _shortlist(self, papers: list, per_topic: int = 5) -> list:
         chosen = []
         seen = set()
         for topic in FOCUS_TOPICS:
@@ -319,63 +451,91 @@ Strict JSON only:
                 kept += 1
                 if kept >= per_topic:
                     break
+        return chosen
+
+    def _daily_context_block(self, data: Dict[str, Any]) -> str:
+        """Only the context for directions that today's candidates touch."""
+        candidates = []
+        for paper in self._shortlist(data.get("papers") or []):
+            topics = paper.get("topics") or []
+            candidates.append((paper.get("title", ""), (paper.get("summary") or "")[:400], topics[0] if topics else None))
+        for post in data.get("company_posts") or []:
+            candidates.append((post.get("title", ""), post.get("summary", ""), None))
+        recap = (data.get("content") or "").strip()
+        if recap:
+            candidates.append(("", recap, None))
+        topics = insights.rank_topics(candidates) or ["agent_memory"]
+        probe = " ".join(title for title, _, _ in candidates if title)
+        return insights.render_context_block(self.context, topics, probe, internal=self.internal)
+
+    def _format_papers(self, papers: list, per_topic: int = 5, hints: bool = False) -> str:
+        """Render a balanced arXiv shortlist, capped per topic."""
+        if not papers:
+            return "(none)"
         blocks = []
-        for index, paper in enumerate(chosen, 1):
+        for index, paper in enumerate(self._shortlist(papers, per_topic), 1):
             topics = ", ".join(paper.get("topics") or [])
             abstract = (paper.get("summary") or "")[:400]
+            hint = ""
+            if hints:
+                hint = insights.candidate_hint(paper.get("title", ""), abstract, (paper.get("topics") or [None])[0])
             blocks.append(
                 f"{index}. topics: {topics}\n"
                 f"   title: {paper.get('title', '')}\n"
                 f"   published: {paper.get('published', '')}\n"
                 f"   url: {paper.get('url', '')}\n"
                 f"   abstract: {abstract}"
+                + (f"\n   insight directions: {hint}" if hint else "")
             )
         return "\n\n".join(blocks)
 
-    def _format_posts(self, posts: list) -> str:
+    def _format_posts(self, posts: list, hints: bool = False) -> str:
         """Render official lab posts for the prompt."""
         if not posts:
             return "(none)"
         blocks = []
         for index, post in enumerate(posts, 1):
+            hint = insights.candidate_hint(post.get("title", ""), post.get("summary", "")) if hints else ""
             blocks.append(
                 f"{index}. source: {post.get('source', '')}\n"
                 f"   date: {post.get('date', '')}\n"
                 f"   title: {post.get('title', '')}\n"
                 f"   url: {post.get('url', '')}\n"
                 f"   summary: {post.get('summary', '')}"
+                + (f"\n   insight directions: {hint}" if hint else "")
             )
         return "\n\n".join(blocks)
 
-    def _decode_ai_output(self, text: str, date: str, language: str = "zh") -> Dict[str, Any]:
-        """Parse and validate the JSON returned by AI"""
-        clean_text = text.strip()
-        for marker in ["```json", "```"]:
-            if clean_text.startswith(marker):
-                clean_text = clean_text[len(marker):]
-            if clean_text.endswith("```"):
-                clean_text = clean_text[:-3]
-        clean_text = clean_text.strip()
-        
+    def _decode_ai_output(self, text: str, date: str, language: str = "zh"):
+        """
+        Parse and validate the JSON returned by AI. Raises on invalid JSON.
+        Returns (report, raw_items) where raw_items maps (category key, title) to the
+        model's item, so optional insight fields survive _clean_items.
+        """
         try:
-            parsed = json.loads(clean_text)
-            # Default value injection
-            parsed.setdefault("status", "success")
-            if parsed.get("date") and parsed.get("date") != date:
-                print(f"⚠️ Model date {parsed.get('date')!r} ignored; using pipeline date {date!r}")
-            parsed["date"] = date
-            parsed["lang"] = language
-            parsed["theme"] = FIXED_THEME or parsed.get("theme", DEFAULT_THEME)
-            parsed.setdefault("summary", [])
-            parsed.setdefault("keywords", [])
-            parsed.setdefault("categories", [])
-            parsed = self._keep_focus_topics(parsed, language)
-
-            print(f"✅ Data verified: {len(parsed['summary'])} highlights, {len(parsed['categories'])} sections")
-            return parsed
+            parsed = self._load_json(text or "")
         except json.JSONDecodeError as err:
             print(f"❌ JSON decoding failed: {err}")
-            return self._create_emergency_fallback({"title": "Parsing Error"}, date)
+            raise
+        raw_items = {}
+        for category in parsed.get("categories") or []:
+            for item in category.get("items") or []:
+                if isinstance(item, dict):
+                    raw_items[(category.get("key"), str(item.get("title") or "").strip())] = item
+        # Default value injection
+        parsed.setdefault("status", "success")
+        if parsed.get("date") and parsed.get("date") != date:
+            print(f"⚠️ Model date {parsed.get('date')!r} ignored; using pipeline date {date!r}")
+        parsed["date"] = date
+        parsed["lang"] = language
+        parsed["theme"] = FIXED_THEME or parsed.get("theme", DEFAULT_THEME)
+        parsed.setdefault("summary", [])
+        parsed.setdefault("keywords", [])
+        parsed.setdefault("categories", [])
+        parsed = self._keep_focus_topics(parsed, language)
+
+        print(f"✅ Data verified: {len(parsed['summary'])} highlights, {len(parsed['categories'])} sections")
+        return parsed, raw_items
 
     def _clean_items(self, category: Dict[str, Any]) -> List[Dict[str, Any]]:
         items = []

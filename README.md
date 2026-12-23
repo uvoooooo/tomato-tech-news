@@ -62,7 +62,7 @@ cp .env.example .env
 |----------|----------|---------|
 | `OPENROUTER_API_KEY` | **Yes** | Model API |
 | `OPENROUTER_BASE_URL` | No | Default `https://openrouter.ai/api/v1` |
-| `OPENROUTER_MODEL` | No | Default `openai/gpt-4o` |
+| `OPENROUTER_MODEL` | No | Default `openai/gpt-6.3-astra` |
 | `RSS_URL` | No | Tweet-roundup feed. Default `https://latent.space/feed` |
 | `COMPANY_RSS_URLS` | No | Replaces the built-in lab feeds. `Name\|url` pairs, comma-separated |
 | `OUTPUT_DIR` | No | Output directory, default `docs` |
@@ -98,12 +98,33 @@ Check `docs/` for new `YYYY-MM-DD-<lang>.html` and optional PDF.
 
 Schedule: **weekdays only (Mon–Fri UTC) at 08:00** (16:00 Beijing); no weekend cron. Default **`--days 1`** uses the **previous business day (UTC)**: e.g. **Monday** builds **Friday**’s RSS date, **Tuesday** builds **Monday**, and so on. Manual **Run workflow** or **push** runs on weekends are also skipped by default (see `SKIP_WEEKENDS`); to backfill, set **`SKIP_WEEKENDS=false`**, use **`--force`**, or **`--date YYYY-MM-DD`** (not treated as the “daily” run).
 
+### 5. Technical insights (optional)
+
+Each item can carry a short **💡 Technical Insight** under its summary: what the news adds for openJiuwen terminal agents, judged against a technical-context document. Dailies generate it in the same model call as the summary; weeklies reuse the dailies' insights and make one batched call only for items that have none. The context is read once per run (Notion `GET /v1/pages/{id}/markdown` or a local file), cached in `.cache/tech_context/` by content hash, and the last valid cache is used when Notion fails or returns a truncated page. With no usable context the report is produced exactly as before, without insights.
+
+| `CONTEXT_MODE` | Context source | Model | Output |
+|---|---|---|---|
+| `public` (default, CI) | `NOTION_PUBLIC_PAGE_ID` (must differ from `NOTION_PAGE_ID`) or `PUBLIC_CONTEXT_FILE` with `review_status: approved` | OpenRouter | `docs/`, normal mail |
+| `internal` | `NOTION_PAGE_ID` | `INTERNAL_LLM_*` only | `INTERNAL_OUTPUT_DIR`, `INTERNAL_NOTIFICATION_TO` only |
+| `off` | none | — | as before |
+
+Internal mode refuses to start without `INTERNAL_CONTEXT_APPROVED=true` and the `INTERNAL_LLM_*` settings, and never runs in GitHub Actions. Public output is filtered before writing: internal-only sections are dropped from the context, question ids are never rendered, and insights that mention Notion links, tokens, internal question ids or `PRIVACY_DENYLIST` terms are removed. `context/public_context.md` ships as `review_status: draft`, so CI produces no insights until someone reviews the file and sets it to `approved`. All variables are listed in `.env.example`.
+
+```bash
+python scripts/main.py --dry-run --date 2026-12-17      # pages + mail previews in .preview/, nothing sent or published
+python scripts/insight_lab.py all --skip-llm             # local checks: Notion, parsing, matching, cache, previews, privacy, history
+python scripts/insight_lab.py generate --lang zh         # 5 past items, insights with vs without context
+python -m unittest discover -s tests                     # offline tests
+```
+
 ---
 
 ## Repository layout (brief)
 
 ```
-scripts/           # Pipeline: RSS, LLM, HTML, PDF, email
+scripts/           # Pipeline: RSS, LLM, HTML, PDF, email; insight_lab.py local test bench
+context/           # Reviewed public technical context for insights
+tests/             # Offline unit tests
 docs/              # Site; daily HTML + archive tracked in git (CI commit) for stable URLs
 .github/workflows/ # daily.yml: scheduled build and Pages
 requirements.txt

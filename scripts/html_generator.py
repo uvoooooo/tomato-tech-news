@@ -18,6 +18,7 @@ from config import (
     FOCUS_LOOKBACK_DAYS,
     WEEKLY_WINDOW_DAYS,
 )
+import insights
 
 # daily: 2026-11-20-zh.html   weekly: week-2026-11-20-zh.html
 _REPORT_FILE = re.compile(r"^(week-)?(\d{4}-\d{2}-\d{2})-(zh|en)\.html$")
@@ -35,12 +36,13 @@ class _DailyCardParser(HTMLParser):
         self._in_h2 = False
         self._in_h3 = False
         self._in_summary = False
+        self._in_insight = False
         self._in_tag = False
         self._skip_section = False
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
-        classes = attr.get("class", "")
+        classes = attr.get("class") or ""
         if tag == "section" and "summary-card" in classes:
             self._skip_section = True
         elif tag == "section" and "category-section" in classes:
@@ -56,11 +58,18 @@ class _DailyCardParser(HTMLParser):
                 "url": "",
                 "tags": [],
             }
+            if attr.get("data-topic"):
+                self._current["primary_topic"] = attr["data-topic"]
+            if attr.get("data-insight") == "none":
+                self._current["insight_status"] = "null"
         elif tag == "h3" and self._current is not None:
             self._in_h3 = True
             self._buf = []
         elif tag == "p" and "news-summary" in classes and self._current is not None:
             self._in_summary = True
+            self._buf = []
+        elif tag == "p" and "insight-text" in classes and self._current is not None:
+            self._in_insight = True
             self._buf = []
         elif tag == "a" and "item-link" in classes and self._current is not None:
             self._current["url"] = attr.get("href", "")
@@ -78,6 +87,12 @@ class _DailyCardParser(HTMLParser):
         elif tag == "p" and self._in_summary and self._current is not None:
             self._current["summary"] = unescape("".join(self._buf).strip())
             self._in_summary = False
+        elif tag == "p" and self._in_insight and self._current is not None:
+            text = unescape("".join(self._buf).strip())
+            if text:
+                self._current["technical_insight"] = text
+                self._current["insight_status"] = "ok"
+            self._in_insight = False
         elif tag == "span" and self._in_tag and self._current is not None:
             text = unescape("".join(self._buf).strip())
             if text:
@@ -89,22 +104,34 @@ class _DailyCardParser(HTMLParser):
             self._current = None
 
     def handle_data(self, data):
-        if self._in_h2 or self._in_h3 or self._in_summary or self._in_tag:
+        if self._in_h2 or self._in_h3 or self._in_summary or self._in_insight or self._in_tag:
             self._buf.append(data)
 
 
 class PageBuilder:
     """Handles construction of HTML reports and index maintenance"""
     
-    def __init__(self, root: str = None):
+    def __init__(self, root: str = None, history_roots: Optional[List[str]] = None, show_insight_meta: bool = False):
         """
         Initialize the page builder
         Args:
             root: Output root directory
+            history_roots: Where earlier dailies are read from (weekly input, arXiv dedupe).
+                First existing file wins. Defaults to root.
+            show_insight_meta: Show question ids and confidence under insights (internal output only).
         """
         self.root = Path(root or OUTPUT_DIR)
         self.root.mkdir(parents=True, exist_ok=True)
+        self.history_roots = [Path(r) for r in history_roots] if history_roots else [self.root]
+        self.show_insight_meta = show_insight_meta
         self._init_assets()
+
+    def _history_file(self, name: str) -> Optional[Path]:
+        for root in self.history_roots:
+            path = root / name
+            if path.exists():
+                return path
+        return None
 
     def _init_assets(self):
         """Prepare asset directories"""
@@ -125,8 +152,8 @@ class PageBuilder:
         while day < before_day:
             stamp = day.strftime("%Y-%m-%d")
             for lang in ("zh", "en"):
-                path = self.root / f"{stamp}-{lang}.html"
-                if not path.exists():
+                path = self._history_file(f"{stamp}-{lang}.html")
+                if path is None:
                     continue
                 found.update(_ARXIV_ID.findall(path.read_text(encoding="utf-8", errors="replace")))
             day += timedelta(days=1)
@@ -141,7 +168,7 @@ class PageBuilder:
         day = start_day
         while day <= end_day:
             if day.weekday() < 5:
-                path = self.root / f"{day.strftime('%Y-%m-%d')}-{lang}.html"
+                path = self._history_file(f"{day.strftime('%Y-%m-%d')}-{lang}.html")
                 for card in self._read_daily_cards(path):
                     key = card.get("url") or card["title"].casefold()
                     if key in merged:
@@ -159,8 +186,8 @@ class PageBuilder:
             items.append(card)
         return items
 
-    def _read_daily_cards(self, path: Path) -> List[Dict[str, Any]]:
-        if not path.exists():
+    def _read_daily_cards(self, path: Optional[Path]) -> List[Dict[str, Any]]:
+        if path is None or not path.exists():
             return []
         parser = _DailyCardParser()
         parser.feed(path.read_text(encoding="utf-8"))
@@ -275,9 +302,9 @@ class PageBuilder:
                     href = escape(item["url"], quote=True)
                     link = f'<a href="{href}" class="item-link" target="_blank">{ui["read_more"]}</a>'
                 cards += f"""
-                <article class="news-card">
+                <article class="news-card"{self._card_attrs(item)}>
                     <h3 class="news-title">{escape(item['title'])}</h3>
-                    <p class="news-summary">{escape(item['summary'])}</p>
+                    <p class="news-summary">{escape(item['summary'])}</p>{self._insight_html(item, ui)}
                     {link}
                     <div class="item-tags">{tags}</div>
                 </article>"""
@@ -326,6 +353,50 @@ class PageBuilder:
     </div>
 </body>
 </html>"""
+
+    def _card_attrs(self, item: Dict[str, Any]) -> str:
+        attrs = ""
+        if item.get("primary_topic"):
+            attrs += f' data-topic="{escape(str(item["primary_topic"]), quote=True)}"'
+        if item.get("insight_status") == "null" and not item.get("technical_insight"):
+            # Evaluated and judged not worth an insight; weeklies will not regenerate it.
+            attrs += ' data-insight="none"'
+        return attrs
+
+    def _insight_html(self, item: Dict[str, Any], ui: Dict[str, Any]) -> str:
+        """Insight block under the summary. Nothing at all when there is no insight."""
+        text = str(item.get("technical_insight") or "").strip()
+        if not text:
+            return ""
+        meta = ""
+        if self.show_insight_meta:
+            bits = list(item.get("matched_question_ids") or [])
+            if item.get("insight_confidence"):
+                bits.append(str(item["insight_confidence"]))
+            if bits:
+                meta = f'\n                        <p class="insight-meta">{escape(" · ".join(bits))}</p>'
+        label = ui.get("insight_label", "💡 Technical Insight")
+        return f"""
+                    <div class="news-insight">
+                        <p class="insight-label">{escape(label)}</p>
+                        <p class="insight-text">{escape(text)}</p>{meta}
+                    </div>"""
+
+    def write_sidecar(self, data: Dict[str, Any], full: bool = False) -> str:
+        """Structured items next to a report, for dry runs and internal output only."""
+        day = data.get("date", "")
+        lang = data.get("lang") or "zh"
+        kind = data.get("kind") or "daily"
+        rows = []
+        for cat in data.get("categories") or []:
+            for item in cat.get("items") or []:
+                row = dict(item) if full else insights.public_item_json(item)
+                row["category"] = cat.get("name")
+                rows.append(row)
+        name = self._report_filename(day, lang, kind).replace(".html", ".insights.json")
+        path = self.root / name
+        path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+        return str(path)
 
     def _index_date(self, entry: Dict[str, Any]) -> str:
         """Archive label. Weeklies show their range so they stay distinct from a Friday daily."""
@@ -664,6 +735,14 @@ body {
 .entry-date { font-size: 16px; font-weight: 700; color: var(--title-color); display: block; margin-bottom: 4px; }
 .entry-summary { font-size: 14px; color: var(--secondary-color); }
 .index-empty { color: var(--secondary-color); text-align: center; padding: 80px 0; }
+.news-insight { margin: 0 0 16px; padding: 12px 16px; background: #0b0b0b; border-left: 2px solid #3a3a3a; border-radius: 0 6px 6px 0; }
+.insight-label { font-size: 12px; font-weight: 700; color: var(--secondary-color); letter-spacing: 0.06em; margin-bottom: 6px; }
+.insight-text { font-size: 15px; line-height: 1.7; color: #bbbbbb; }
+.insight-meta { margin-top: 8px; font-size: 11px; color: #666666; letter-spacing: 0.04em; }
+@media (max-width: 480px) {
+    .news-insight { padding: 10px 12px; }
+    .insight-text { font-size: 14px; }
+}
 """
         (self.root / "css" / "styles.css").write_text(css, encoding='utf-8')
 
