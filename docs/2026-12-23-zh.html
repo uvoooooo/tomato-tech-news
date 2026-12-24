@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato AI Daily · 2026-12-23 Wed</title>
+    <meta name="description" content="Daily brief on agent memory, agent RSI, AI for math, coding agents, and lab announcements">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-icon">🍅</div>
+            <h1>Tomato AI Daily</h1>
+            <div class="date-badge">2026-12-23 Wed</div>
+            <p class="focus-line">关注 Agent Memory、Agent RSI、AI for Math、Coding Agent · arXiv 近 7 日 · 实验室公告与重要推文</p>
+        </header>
+        <main class="main-content">
+            
+            <section class="summary-card">
+                <h2 class="section-title">Today's Highlights</h2>
+                <ul class="summary-list">
+                    <li class="summary-item">智能体记忆研究揭示遗忘可能带来的隐私代价，并提出面向局部环境变化的选择性记忆更新方法。</li>
+<li class="summary-item">Multivac-RSI 提出统一循环与门控机制，支持递归自我改进算法的动态重写。</li>
+<li class="summary-item">数学推理研究调查了 57 个代码仓库中的答案判分机制，关注判分程序复用对评测可靠性的影响。</li>
+<li class="summary-item">EditRL 探索利用静态分析与执行反馈，让编程智能体适应缺少测试的专有代码库。</li>
+<li class="summary-item">METR 公布对 Anthropic 的智能体控制与对齐审计结果，OpenAI 和 Google DeepMind 同期披露新的安全治理机制。</li>
+                </ul>
+            </section>
+            
+            <section class="category-section">
+                <h2 class="section-title">📣 Lab News</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">METR 公布对 Anthropic 的嵌入式智能体控制与对齐审计</h3>
+                    <p class="news-summary">METR 报告称，历时逾十周的独立评估扫描了超过一亿份交互记录，并实施逾 1600 次模拟测试。审计发现实时控制与监测存在局限，但未发现战略性削弱人类控制的企图。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在智能体工具调用环路中分离实时权限拦截与独立事后审计，使执行记录能够由不同于执行智能体的组件复核，避免单一监控环节漏报后失去追溯依据。</p>
+                    </div>
+                    <a href="https://x.com/METR_Evals/status/2135453474666189127" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">METR</span><span class="tag">智能体安全审计</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">OpenAI 要求涉及推理的研究任务获得安全论证批准</h3>
+                    <p class="news-summary">OpenAI 宣布，所有涉及模型推理的研究任务都需要获得安全论证批准，并公开了最近一次前沿强化学习训练任务经过少量删节的安全论证材料。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧自主任务调度器中引入安全论证准入机制，将任务允许访问的数据、可调用的工具及终止条件作为审批依据，避免长时间后台任务仅凭初始请求持续运行。</p>
+                    </div>
+                    <a href="https://x.com/OpenAI/status/2135455971493441626" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">OpenAI</span><span class="tag">安全论证</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">Google DeepMind 发布智能体执行前安全监督白皮书</h3>
+                    <p class="news-summary">Google DeepMind 披露一种内置安全防御机制，将规则代码与选择性 AI 推理结合，在执行前检查多步骤智能体行为，并尽量避免常规工作流产生额外延迟。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在工具执行前的权限检查组件中采用规则优先、按需推理的监督机制，常规动作由本地规则处理，仅对难以判定的多步骤操作调用模型复核，控制端侧延迟与功耗。</p>
+                    </div>
+                    <a href="https://x.com/GoogleDeepMind/status/2135379373309960493" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">Google DeepMind</span><span class="tag">执行前安全检查</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
+                    <h3 class="news-title">OpenAI 研究多智能体团队中意外出现的创造性与社会行为</h3>
+                    <p class="news-summary">OpenAI 发布研究文章，调查智能体团队中出现的非预期创造性与社会行为，并讨论这些现象对智能体对齐和控制带来的影响。</p>
+                    <a href="https://openai.com/index/surprising-agent-behavior-in-eim1" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">多智能体协作</span><span class="tag">对齐研究</span></div>
+                </article>
+                <article class="news-card" data-insight="none">
+                    <h3 class="news-title">OpenAI 深度预览可完整编辑的 AI 动画创作能力</h3>
+                    <p class="news-summary">OpenAI 展示艺术家如何利用 AI 创建并持续调整可完整编辑的动画作品。此次披露属于能力预览，尚不能据此确认正式产品的开放范围。</p>
+                    <a href="https://openai.com/index/animating-worlds" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">动画创作</span><span class="tag">产品预览</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">🧠 Agent Memory</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">有些事情最好记住：智能体遗忘的隐私代价</h3>
+                    <p class="news-summary">研究指出，当服务能够关联同一用户的历次选择时，删除记忆也会重置维持选择一致性的随机性，反而可能比保留记忆泄露更多信息。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 的遗忘流程中区分用户记忆与维持选择一致性的随机状态，避免将清空状态等同于隐私保护；任何状态保留都必须遵守用户删除要求。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39085" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">记忆遗忘</span><span class="tag">隐私保护</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">经验何时悄然失效：动态环境中的记忆适用边界与选择性更新</h3>
+                    <p class="news-summary">研究关注环境发生局部变化时的记忆复用问题，例如部分政策条款或 API 参数约定改变，而相邻规则仍然有效，探讨如何选择性调整已有经验。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 的记忆纠正流程中引入规则适用范围，环境局部变化时仅重新确认受影响的条款或工具参数约定，避免旧规则继续生效或误删仍然有效的经验。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38409" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">选择性记忆更新</span><span class="tag">环境漂移</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">TAGGRAPH v2：利用分层 5W 过滤实现可审计的智能体记忆检索</h3>
+                    <p class="news-summary">TAGGRAPH v2 保留原始交互，利用人物、事件、时间、地点、原因等分层标签建立索引，并显式处理候选准入、排序和完整内容装配，使证据筛选过程可追踪。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 现有时间树与预算展开机制上增加分层 5W 标签过滤，先筛选相关交互再装入原始证据，减少无关内容占用端侧上下文，同时保留候选筛选记录。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.36145" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">TAGGRAPH v2</span><span class="tag">证据检索</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">控制 Token 消耗：开放世界室内场景中的高效具身搜索</h3>
+                    <p class="news-summary">PacedNav 面向部分可观测的未知室内环境，将持久化场景记忆用于搜索，关注视觉语言模型反复决策以及跨搜索保留证据所产生的推理开销。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧视觉搜索的决策循环中复用持久化场景记忆，结合 JiuwenMemory 的按预算展开机制，仅向视觉语言模型提供当前搜索所需证据，避免反复处理完整观察历史。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.35894" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">PacedNav</span><span class="tag">场景记忆</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">🔁 Agent RSI</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">Multivac-RSI：以统一循环与门控实现通用递归自我改进</h3>
+                    <p class="news-summary">Multivac-RSI 在改进算法与实验环境之间建立统一平台，通过 Unified Loop 和 Unified Gate 支持不同目标下的对象演化，以及演化算法的灵活组合与动态重写。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在智能体自我改进模块中将候选策略生成循环与统一准入门控分离，让动态重写产生的策略先经过独立检查再进入执行环境，避免改进过程直接改变端侧运行行为。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39353" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Multivac-RSI</span><span class="tag">递归自我改进</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">模型与执行框架：区分 Pac-M 中的执行修复和策略适应</h3>
+                    <p class="news-summary">研究通过包含 13 个关卡的 Pac-Man 环境，将目标选择策略与动作规划执行框架分开，并利用威胁分析识别困难状态，研究行为改善来自何种变化。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在智能体策略迭代流程中分离目标选择与动作执行框架，利用保存的困难状态定位失败来源，避免把执行器修复带来的改善误认为模型已经学会更好的决策策略。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38505" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">策略适应</span><span class="tag">执行框架</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">MemReVeil：以递归自我改进的预测式多模态记忆生成视野外视频</h3>
+                    <p class="news-summary">MemReVeil 面向场景暂时不可见时的视频生成问题，结合智能体预测式多模态记忆与递归自我改进，处理隐藏过程冻结或重置导致的场景状态不连续。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在端侧多模态智能体的场景状态管理中区分实际观测与预测演化，目标暂时离开视野时以预测状态维持连续性，重新观测后再校正，避免将推测写成已确认事实。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38307" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">MemReVeil</span><span class="tag">预测式记忆</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">📐 AI for Math</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="AI for Math">
+                    <h3 class="news-title">大语言模型数学推理代码仓库中的答案判分器</h3>
+                    <p class="news-summary">研究调查 57 个热门代码仓库，其中 25 个包含答案判分文件。判分程序经常跨仓库复制，且引入后很少修改，提示数学推理评测可能存在共同的判分依赖。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在数学任务的答案验证组件中记录判分器来源与版本，避免将多个仓库复制的同一判分程序视为独立验证依据，防止共同的判分偏差进入智能体反馈环路。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39009" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">数学答案判分</span><span class="tag">评测可靠性</span></div>
+                </article>
+                <article class="news-card" data-topic="AI for Math">
+                    <h3 class="news-title">从线性序列到概念图：大型推理模型思维链的结构拓扑</h3>
+                    <p class="news-summary">研究提出 Reasoning Flow Networks，将数学推理轨迹拆分为步骤，并为每步标注 12 类功能角色之一，从多个结构视角研究有效推导与失败推理的差异。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在数学智能体的解题过程分析组件中采用功能角色标注，将可见推导步骤组织为结构化关系图，用于定位推导中断或重复绕行，避免仅凭输出长度判断推理质量。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38979" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">数学推理</span><span class="tag">推理结构</span></div>
+                </article>
+                <article class="news-card" data-topic="AI for Math" data-insight="none">
+                    <h3 class="news-title">第十四届与第十五届教育软件定理证明组件国际研讨会论文集</h3>
+                    <p class="news-summary">论文集汇集 ThEdu&#x27;25 与 ThEdu&#x27;26 的相关工作，主题聚焦教育软件中的定理证明组件，涉及自动演绎与形式化方法在教学环境中的应用。</p>
+                    <a href="https://arxiv.org/abs/2612.39040" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">定理证明</span><span class="tag">形式化教育</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">💻 Coding Agent</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">EditRL：通过静态分析与执行反馈适应专有代码</h3>
+                    <p class="news-summary">EditRL 探索利用静态分析和执行反馈训练编程智能体，针对专有代码库中编辑任务普遍缺少测试，以及现有测试无法充分覆盖代码错误的问题。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在编程智能体的代码编辑反馈环路中加入静态分析，将诊断结果与可用的执行反馈共同用于修正代码，尤其适用于测试不完整且源代码不宜离开设备的项目。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39703" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">EditRL</span><span class="tag">静态分析</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">Session Master Kit：维持跨会话的长期自主运行循环</h3>
+                    <p class="news-summary">Session Master Kit 是开源协调工具包，通过长期存续的主会话承担规划与审查，协调编程智能体跨多个会话持续运行，应对上下文窗口耗尽和历史重复处理问题。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在 JiuwenMemory 已有跨会话任务接续机制上引入主会话协调，由主会话保留规划与审查职责，执行会话按任务切换，减少端侧重复处理完整历史的开销。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39690" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Session Master Kit</span><span class="tag">跨会话协作</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">Vibe-It：跨修订追踪 AI 代码贡献与开发者决策</h3>
+                    <p class="news-summary">Vibe-It 是 Visual Studio Code 扩展，用于保存 Git 提交之间的编辑历史、提示与决策，并通过回放已记录的智能体操作来判断代码修改的归属。</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 技术洞见</p>
+                        <p class="insight-text">在编程智能体的编辑日志中保留提交前的操作记录，以操作回放作为自动归因依据，避免把开发者后续修改误记为智能体贡献；含代码与提示的日志应受本地权限约束。</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39567" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Vibe-It</span><span class="tag">代码溯源</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent" data-insight="none">
+                    <h3 class="news-title">面向代理模型构建任务的编程智能体评测框架</h3>
+                    <p class="news-summary">研究提出面向机器学习代理模型构建任务的编程智能体评测框架，关注工程优化和不确定性量化中如何利用代理模型替代计算昂贵的仿真过程。</p>
+                    <a href="https://arxiv.org/abs/2612.39727" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">代理模型</span><span class="tag">编程智能体评测</span></div>
+                </article></div>
+            </section>
+            
+            <footer class="keywords-footer">
+                <p>Keywords: 选择性记忆更新 / TAGGRAPH v2 / 递归自我改进 / Multivac-RSI / 数学答案判分 / EditRL / 智能体安全审计 / 执行前安全检查</p>
+            </footer>
+        </main>
+        <footer class="footer">
+            <p>© 2026 Tomato AI Daily · By Tomato AI News</p>
+        </footer>
+    </div>
+</body>
+</html>

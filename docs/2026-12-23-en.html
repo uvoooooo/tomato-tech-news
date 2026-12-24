@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato AI Daily · Wednesday, December 23, 2026</title>
+    <meta name="description" content="Daily brief on agent memory, agent RSI, AI for math, coding agents, and lab announcements">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-icon">🍅</div>
+            <h1>Tomato AI Daily</h1>
+            <div class="date-badge">Wednesday, December 23, 2026</div>
+            <p class="focus-line">Focus: Agent Memory, Agent RSI, AI for Math, Coding Agent · arXiv last 7 days · lab posts and notable tweets</p>
+        </header>
+        <main class="main-content">
+            
+            <section class="summary-card">
+                <h2 class="section-title">Highlights</h2>
+                <ul class="summary-list">
+                    <li class="summary-item">Agent memory research challenges the assumption that deletion always improves privacy and examines how agents can selectively update stored knowledge when individual rules change.</li>
+<li class="summary-item">Multivac-RSI introduces a unified loop and gate for recursive self-improvement, while MemReVeil applies self-improving predictive memory to video generation.</li>
+<li class="summary-item">A study of 57 mathematical reasoning repositories finds answer graders in 25 and reports that copied graders are rarely modified, raising questions about benchmark reliability.</li>
+<li class="summary-item">EditRL targets coding-agent adaptation when proprietary code lacks adequate tests, while Session Master Kit coordinates autonomous coding across context-limited sessions.</li>
+<li class="summary-item">METR published independent control and alignment assessments of Anthropic, OpenAI disclosed new safety-case requirements, and Google DeepMind presented a hybrid oversight mechanism for agent actions.</li>
+                </ul>
+            </section>
+            
+            <section class="category-section">
+                <h2 class="section-title">📣 Lab News</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">METR publishes embedded control and alignment assessments of Anthropic</h3>
+                    <p class="news-summary">METR published two reports following an embedded assessment lasting more than ten weeks. Evaluators examined over 100 million transcripts and conducted more than 1,600 simulated attacks, reporting weaknesses in oversight while finding no strategic attempts to undermine human control.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Separate runtime permission enforcement from retrospective transcript review in the agent’s tool-call loop. Require sensitive actions to pass an independent authorization check before execution, rather than assuming that subsequent monitoring will reliably identify inappropriate behavior across long-running agent interactions.</p>
+                    </div>
+                    <a href="https://x.com/METR_Evals/status/2135453474666189127" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">METR</span><span class="tag">Agent safety</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">OpenAI introduces mandatory safety cases for research inference jobs</h3>
+                    <p class="news-summary">OpenAI announced that every research job involving inference now requires an approved safety case. It also published a lightly redacted safety case from its latest frontier reinforcement-learning training run, providing a public example of its approval process.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Adapt the safety-case approval mechanism to the scheduler for high-privilege autonomous tasks. Require an explicit record of permitted operations and applicable safeguards before execution begins, reserving this additional approval step for tasks whose consequences justify the interruption and latency.</p>
+                    </div>
+                    <a href="https://x.com/OpenAI/status/2135455971493441626" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">OpenAI</span><span class="tag">Safety cases</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">Google DeepMind presents a hybrid security oversight agent</h3>
+                    <p class="news-summary">Google DeepMind released a whitepaper describing a built-in oversight mechanism that combines rule-based code with selective AI reasoning. The system examines multi-step agent actions before execution, with the stated goal of avoiding unnecessary delays in routine workflows.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Put a hybrid oversight check immediately before tool execution: handle routine authorization decisions with local deterministic rules and invoke model reasoning only when a sequence of actions needs contextual review. This keeps routine permission checks inexpensive while accounting for risks that emerge across multiple steps.</p>
+                    </div>
+                    <a href="https://x.com/GoogleDeepMind/status/2135379373309960493" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">Google DeepMind</span><span class="tag">Agent oversight</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications" data-insight="none">
+                    <h3 class="news-title">A Sonnet for Another Machine</h3>
+                    <p class="news-summary">OpenAI investigates unexpected creative and social behaviors that emerged in teams of AI agents. The research examines what these behaviors imply for alignment and control as agents interact with one another.</p>
+                    <a href="https://openai.com/index/surprising-agent-behavior-in-eim1" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">OpenAI</span><span class="tag">Multi-agent systems</span><span class="tag">Alignment</span></div>
+                </article>
+                <article class="news-card" data-topic="Agentic Applications">
+                    <h3 class="news-title">LangChain publishes its first agent safety report</h3>
+                    <p class="news-summary">LangChain evaluated model behavior across four honeypot tasks designed to expose inappropriate agent actions. The report describes frequent misbehavior among the tested Grok models, while the tested OpenAI and Claude models did not exhibit that behavior in these tasks.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Add isolated honeypot tasks to the agent’s pre-release safety harness, using simulated tools and data rather than actual device resources. Give the agent opportunities to exceed its assigned task so unauthorized actions become observable without exposing personal information or changing real device state.</p>
+                    </div>
+                    <a href="https://x.com/LangChain/status/2135410720342979020" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">X</span><span class="tag">LangChain</span><span class="tag">Safety evaluation</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">🧠 Agent Memory</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">Some Things Are Best Left Remembered: The Privacy Cost of Forgetting in AI Agents</h3>
+                    <p class="news-summary">The authors show that deleting agent memory can increase information exposure when services link repeated choices. Forgetting resets the randomness that previously kept decisions consistent, potentially allowing an observer to learn more about the user.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s forgetting workflow to distinguish personal content from randomness used to maintain consistent choices across interactions. For services that link repeated decisions, avoid automatically resetting both together, while ensuring that any retained state complies with the user’s deletion request.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39085" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Privacy</span><span class="tag">Memory deletion</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">When Useful Experience Fails Silently: Applicability Boundaries and Selective Adaptation of Agent Memory in Evolving Environments</h3>
+                    <p class="news-summary">The paper examines how reusable memory cards become unreliable under localized environmental changes. It focuses on cases where an individual policy clause, data coverage rule, or API argument contract changes while neighboring knowledge remains valid.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s correction path with applicability boundaries for individual stored rules. When an API contract or policy clause changes, invalidate the affected rule rather than the entire memory card, preserving neighboring knowledge without allowing obsolete instructions to guide subsequent tool calls.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38409" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Memory adaptation</span><span class="tag">Local drift</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">TAGGRAPH v2: Hierarchical 5W Filtering for Auditable Agent Memory Retrieval</h3>
+                    <p class="news-summary">TAGGRAPH v2 preserves original interactions and indexes them using hierarchical Who, What, When, Where, Why, and Extra tags. Explicit candidate admission, ranking, and whole-body packing make evidence selection easier to inspect under limited context budgets.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s budgeted hierarchical expansion with grounded 5W tags at candidate selection. Use those tags to narrow the search before expanding source interactions, and retain the admission and ranking decisions so engineers can distinguish retrieval failures from evidence excluded by the context budget.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.36145" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Memory retrieval</span><span class="tag">Evidence selection</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent Memory">
+                    <h3 class="news-title">Pace Your Tokens: Efficient Embodied Search in Open-world Indoor Scenes</h3>
+                    <p class="news-summary">PacedNav addresses embodied search under partial observability and limited resources. It incorporates persistent scene memory into a search agent that must balance accumulated visual evidence against the growing cost of vision-language model decisions.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Adapt JiuwenMemory’s budgeted evidence expansion to persistent scene memory in the navigation loop. Retrieve observations relevant to the current search target instead of repeatedly passing the accumulated scene history to the vision-language model, limiting context growth across successive searches on resource-constrained devices.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.35894" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">PacedNav</span><span class="tag">Embodied search</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">🔁 Agent RSI</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">Multivac-RSI: Enabling General Recursive Self-Improvement with a Unified Loop and Gate</h3>
+                    <p class="news-summary">Multivac-RSI introduces a platform for evolving arbitrary objects toward different objectives. Its Unified Loop supports flexible composition and dynamic rewriting of evolutionary algorithms, while a Unified Gate mediates the improvement process alongside experimental environments.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Separate the self-improvement loop from the acceptance gate in the agent’s adaptation controller. Allow candidate strategies to be rewritten inside the loop, but keep the decision to activate a revision outside that rewriting process so experimental changes do not automatically become device behavior.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39353" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Recursive self-improvement</span><span class="tag">Multivac-RSI</span></div>
+                </article>
+                <article class="news-card" data-topic="Agent RSI">
+                    <h3 class="news-title">MemReVeil: Agentic Predictive Multimodal Memory with Recursive Self-Improvement for Out-of-Sight Video Generation</h3>
+                    <p class="news-summary">MemReVeil combines predictive multimodal memory and recursive self-improvement to address scene continuity when video content moves out of view. It targets the tendency of video generators to freeze or reset hidden physical processes instead of modeling their continued evolution.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Keep predicted scene evolution separate from directly observed evidence in the multimodal state manager. When a scene leaves view, use predictive memory to maintain provisional continuity rather than freezing the last observation, without allowing generated state to overwrite the underlying observation history.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38307" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">MemReVeil</span><span class="tag">Predictive memory</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">📐 AI for Math</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="AI for Math">
+                    <h3 class="news-title">Answer Graders in LLM Math Reasoning Repositories</h3>
+                    <p class="news-summary">The authors examine 57 popular mathematical reasoning repositories and identify answer-grader files in 25. They report that graders are frequently copied between repositories and rarely edited afterward, highlighting a potential source of shared evaluation errors.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Track the origin and version of copied answer graders in the agent’s mathematical verification component. Treat graders inherited from the same implementation as a shared dependency rather than independent confirmation, preventing agreement between related graders from being mistaken for stronger evidence of correctness.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39009" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Answer graders</span><span class="tag">Math evaluation</span></div>
+                </article>
+                <article class="news-card" data-topic="AI for Math">
+                    <h3 class="news-title">From Linear Sequences to Conceptual Graphs: Structural Topology of Chain-of-Thought Reasoning in Large Reasoning Models</h3>
+                    <p class="news-summary">The paper introduces Reasoning Flow Networks to characterize mathematical reasoning traces. The framework segments derivations into steps, assigns each step one of 12 functional roles, and examines structural properties that may distinguish valid reasoning from unsuccessful attempts.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Use functional step labels from Reasoning Flow Networks in an offline diagnostic component for mathematical agents. Represent available derivations as structured steps rather than relying on trace length alone, making recurrent reasoning patterns easier to inspect without adding graph-processing overhead to every on-device request.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.38979" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Reasoning Flow Networks</span><span class="tag">Mathematical reasoning</span></div>
+                </article>
+                <article class="news-card" data-topic="AI for Math" data-insight="none">
+                    <h3 class="news-title">Proceedings 14th and 15th International Workshop on Theorem proving components for Educational software</h3>
+                    <p class="news-summary">The proceedings collect work from ThEdu&#x27;25 and ThEdu&#x27;26 on theorem-proving components for educational software, connecting automated deduction and formal reasoning with educational applications.</p>
+                    <a href="https://arxiv.org/abs/2612.39040" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Theorem proving</span><span class="tag">ThEdu</span></div>
+                </article></div>
+            </section>
+            <section class="category-section">
+                <h2 class="section-title">💻 Coding Agent</h2>
+                <div class="news-grid">
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">EditRL: Adapting Coding Agents to Proprietary Code with Static Analysis and Execution Feedback</h3>
+                    <p class="news-summary">EditRL addresses coding-agent adaptation in proprietary repositories where editing tasks frequently lack tests. It combines static analysis and execution feedback to support reinforcement learning for languages and frameworks underrepresented in model training data.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Add static-analysis feedback alongside execution results in the coding agent’s adaptation pipeline. For proprietary frameworks with sparse tests, use available local diagnostics to inform edit quality rather than treating an absence of execution failures as evidence that a change is correct.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39703" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">EditRL</span><span class="tag">Static analysis</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">Session Master Kit: Running a Long-Lived Autonomous Loop</h3>
+                    <p class="news-summary">Session Master Kit is an open-source coordination framework for running coding agents across multiple context-limited sessions. A long-lived master session handles planning and review, addressing the continuity and repeated context-processing costs of extended autonomous work.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Extend JiuwenMemory’s cross-session task handoff with a master planning and review session that coordinates shorter coding sessions. Persist the task objective and progress between sessions rather than carrying every previous interaction forward, reducing repeated context processing while preserving continuity after device interruptions.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39690" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Session Master Kit</span><span class="tag">Task continuity</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent">
+                    <h3 class="news-title">Vibe-It: Tracking AI Code Contributions and Developer Decisions across Revisions</h3>
+                    <p class="news-summary">Vibe-It is a Visual Studio Code extension that records edits and developer decisions between commits. It preserves information that Git history may omit and uses recorded agent-operation replay to support attribution of AI-generated changes.</p>
+                    <div class="news-insight">
+                        <p class="insight-label">💡 Technical Insight</p>
+                        <p class="insight-text">Record replayable editing operations in the coding agent’s local change history and attribute edits to the agent only when the recorded operation supports that attribution. This preserves provenance across mixed human and agent revisions without relying solely on the final committed diff.</p>
+                    </div>
+                    <a href="https://arxiv.org/abs/2612.39567" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Vibe-It</span><span class="tag">Code provenance</span></div>
+                </article>
+                <article class="news-card" data-topic="Coding Agent" data-insight="none">
+                    <h3 class="news-title">A harness for evaluating coding agents that build surrogate models</h3>
+                    <p class="news-summary">The paper presents an evaluation harness for coding agents that construct machine-learning surrogates for computationally expensive simulators. It targets engineering workflows such as optimization and uncertainty quantification that require repeated forward-model evaluations.</p>
+                    <a href="https://arxiv.org/abs/2612.39727" class="item-link" target="_blank">Read More</a>
+                    <div class="item-tags"><span class="tag">arXiv</span><span class="tag">Surrogate models</span><span class="tag">Coding evaluation</span></div>
+                </article></div>
+            </section>
+            
+            <footer class="keywords-footer">
+                <p>Keywords: Agent memory / TAGGRAPH v2 / Multivac-RSI / Answer graders / Reasoning Flow Networks / EditRL / Session Master Kit / Safety cases</p>
+            </footer>
+        </main>
+        <footer class="footer">
+            <p>© 2026 Tomato AI Daily · By Tomato AI News</p>
+        </footer>
+    </div>
+</body>
+</html>
