@@ -6,10 +6,10 @@ name: Tomato Tech News Daily Automation
 
 on:
   schedule:
-    # 工作日日报 Mon–Fri，UTC 08:00（北京时间 16:00）
-    - cron: '0 8 * * 1-5'
+    # 工作日日报 Mon–Fri，UTC 02:00（北京时间 10:00）。GitHub 定时触发常有延迟。
+    - cron: '0 2 * * 1-5'
     # 周六周报：刚结束的那一周。同一时刻，避免周日再出一份。
-    - cron: '0 8 * * 6'
+    - cron: '0 2 * * 6'
   workflow_dispatch:
     inputs:
       dates:
@@ -102,7 +102,7 @@ jobs:
           PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
         run: |
           export PYTHONPATH=$PYTHONPATH:$(pwd)/scripts
-          if [ "${{ github.event.schedule }}" = "0 8 * * 6" ] || [ "${{ github.event.inputs.weekly }}" = "true" ]; then
+          if [ "${{ github.event.schedule }}" = "0 2 * * 6" ] || [ "${{ github.event.inputs.weekly }}" = "true" ]; then
             if [ -n "$BACKFILL_DATES" ]; then
               week_end=$(printf '%s' "$BACKFILL_DATES" | cut -d',' -f1 | tr -d '[:space:]')
               echo "===== Weekly ending $week_end ====="

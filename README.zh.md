@@ -96,7 +96,7 @@ python scripts/main.py --days 1          # 默认：「上一工作日」（时�
 5. 站点根地址一般为：`https://<owner>.github.io/<repo>/`（与 `GITHUB_REPOSITORY` 对应）。工作流里已为邮件注入 `GITHUB_PAGES_URL`，与上述地址一致。  
 6. 每次成功跑完后，工作流会把当次更新后的 `docs/`（各期 HTML、`index.html`、`.index.json`、CSS）**提交**回 **`main` / `tomatonewsdaily` 分支**，这样 **历史邮件里的「打开日报」链接在 GitHub Pages 上仍有效**（每次部署仍包含完整 `docs/` 树）。若 **分支保护** 禁止直推，需为 **`github-actions[bot]`** 设例外或放宽规则，否则该步骤会失败。
 
-定时：**仅工作日（UTC 周一至周五）每天 08:00** 触发（北京时间 16:00）；周末不跑定时任务。默认 **`--days 1`** 取 **上一工作日**（UTC）：例如 **周一** 构建的是 **上周五** 的 RSS 日期，**周二** 为 **周一**，以此类推。手动 **Run workflow** 或 **push** 触发的运行若在周末，默认也会被脚本跳过（与 `SKIP_WEEKENDS` 有关）；周末补跑可设 **`SKIP_WEEKENDS=false`**、传 **`--force`**，或使用 **`--date YYYY-MM-DD`** 指定要生成的日期（不视为「日常定时」）。
+定时：**仅工作日（UTC 周一至周五）每天 02:00** 触发（北京时间 10:00，GitHub 定时任务常有延迟）；周末不跑定时任务。默认 **`--days 1`** 取 **上一工作日**（UTC）：例如 **周一** 构建的是 **上周五** 的 RSS 日期，**周二** 为 **周一**，以此类推。手动 **Run workflow** 或 **push** 触发的运行若在周末，默认也会被脚本跳过（与 `SKIP_WEEKENDS` 有关）；周末补跑可设 **`SKIP_WEEKENDS=false`**、传 **`--force`**，或使用 **`--date YYYY-MM-DD`** 指定要生成的日期（不视为「日常定时」）。
 
 ### 5. 技术洞见（可选）
 
