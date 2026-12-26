@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-25",
+    "url": "week-2026-12-25-zh.html",
+    "summary": "METR完成对Anthropic的独立审计，扫描逾亿份交互记录，发现实时监控与控制存在局限，未发现战略性削弱人类控制的企图。",
+    "lang": "zh",
+    "kind": "weekly",
+    "window_start": "2026-12-19",
+    "window_end": "2026-12-25",
+    "ts": "2026-12-26T08:27:37.107664"
+  },
+  {
+    "date": "2026-12-25",
+    "url": "week-2026-12-25-en.html",
+    "summary": "Anthropic launched Claude Opus 5.6 for long-running agentic coding and knowledge work, with availability through the Cla",
+    "lang": "en",
+    "kind": "weekly",
+    "window_start": "2026-12-19",
+    "window_end": "2026-12-25",
+    "ts": "2026-12-26T08:28:05.467838"
+  },
+  {
     "date": "2026-12-24",
     "url": "2026-12-24-zh.html",
     "summary": "智能体记忆研究从“能否记住”转向“是否仍有权使用”，覆盖删除残留、动态授权和工具调用权限。",
